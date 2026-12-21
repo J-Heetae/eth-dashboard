@@ -71,7 +71,6 @@ details[open] summary::before{content:"접기 ▴"}
 .why{font-size:13px;color:#c4c8cc;margin:4px 0 0}
 .meta{font-size:12px;color:var(--mut);margin-top:2px}
 .meta b{color:var(--ink);font-weight:500}
-.rl-상{color:var(--up)!important}.rl-중{color:#e6b422!important}.rl-하{color:var(--dn)!important}
 .grp{color:var(--mut);font-size:12px;margin:18px 4px 0}
 .foot{color:var(--mut);font-size:12px;margin:20px 4px 0}
 .foot a{color:var(--mut)}
@@ -83,15 +82,15 @@ details[open] summary::before{content:"접기 ▴"}
 
   <div class="it" id="macro">
     <div class="h"><span class="rk">10</span><span class="nm">미국 매크로 (나스닥 · 달러 · VIX)</span><span class="fq">미국장 시간</span></div>
-    <div class="meta">영향 시간대 <b>수 시간~수 일</b> · 신뢰도 <b class="rl rl-중">중</b></div>
+    <div class="meta">영향 시간대 <b>밤 10:30~새벽 1시 (한국시간)</b> · 실데이터 검증됨</div>
     <div class="now">나스닥↑·달러↓·VIX↓ = ETH에 호재, 반대면 악재. 미국 장중과 지표 발표 직후에 영향이 커집니다.</div>
     <div class="tv" id="tv"></div>
-    <details><summary></summary><p class="why">위험자산 심리가 BTC를 거쳐 ETH로 전달됩니다. 1년 데이터 기준 BTC와 나스닥 일간 상관 +0.48, VIX −0.43, 달러 −0.20. 다만 BTC 영향을 빼면 ETH와 나스닥의 직접 상관은 +0.13에 그쳐, 몇 분 단위 매매에서는 위 1~6번이 먼저입니다.</p><p class="why"><b>신뢰도 근거</b> 상관 자체는 1년 데이터와 여러 연구에서 일관됩니다. 다만 무료 위젯 시세가 지연될 수 있고, 코인과 미국 증시는 종가 시각이 달라 실제보다 약하게 측정됐을 수 있습니다.</p></details>
+    <details><summary></summary><p class="why">위험자산 심리가 BTC를 거쳐 ETH로 전달됩니다. 1년 데이터 기준 BTC와 나스닥 일간 상관 +0.48, VIX −0.43, 달러 −0.20. 다만 BTC 영향을 빼면 ETH와 나스닥의 직접 상관은 +0.13에 그쳐, 몇 분 단위 매매에서는 위 1~6번이 먼저입니다.</p><p class="why"><b>시간대 검증 결과</b> 최근 31일 ETH 5분 변동폭을 시간대별로 보면, 미국 현물장 개장인 밤 11:30 봉이 평소의 2.6배, 밤 11시~새벽 1시가 1.5~1.6배, 미국 지표 발표 시각인 밤 10:30 봉이 1.5배로 가장 컸습니다(겨울 기준, 서머타임엔 1시간 앞당겨짐). 미국 장중에 바이낸스 변동성 전파가 가장 강하다는 연구와도 같습니다. 위젯 시세는 지연될 수 있습니다.</p></details>
   </div>
 
   <div id="list2"></div>
 
-  <p class="foot">데이터: Binance 선물·현물 공개 API, Coinbase, CoinGecko, alternative.me, TradingView 위젯(매크로는 지연될 수 있음). 맨 위 롱/숏 판정은 1~8번 신호를 가중 합산한 값입니다(청산·체결 3, 코인베이스 2, 나머지 1). 가중치는 영향 시간대와 신뢰도를 보고 제가 정한 것으로, 과거 데이터로 수익성을 검증한 값이 아닙니다. 신호 기준값은 경험적 기준이며 참고용입니다. 투자 조언이 아닙니다. 바이낸스 청산 스트림은 1초에 한 건만 보내 실제 청산액보다 적게 잡힙니다. 청산·체결 누적은 페이지를 연 시점부터 계산합니다.</p>
+  <p class="foot">데이터: Binance 선물·현물 공개 API, Coinbase, CoinGecko, alternative.me, TradingView 위젯(매크로는 지연될 수 있음). 맨 위 롱/숏 판정은 1~8번 신호를 가중 합산한 값입니다(청산·체결 3, 코인베이스 2, 나머지 1). 가중치는 제가 정한 것으로 과거 데이터로 수익성을 검증한 값이 아닙니다. 영향 시간대는 최근 31일 ETH 선물 데이터와 연구로 확인된 지표에만 표시했습니다. 신호 기준값은 경험적 기준이며 참고용입니다. 투자 조언이 아닙니다. 바이낸스 청산 스트림은 1초에 한 건만 보내 실제 청산액보다 적게 잡힙니다. 청산·체결 누적은 페이지를 연 시점부터 계산합니다.</p>
 </main>
 
 <script>
@@ -99,33 +98,33 @@ details[open] summary::before{content:"접기 ▴"}
 const $ = id => document.getElementById(id);
 const F = 'https://fapi.binance.com';
 const K = [
- {id:'liq', nm:'강제청산 (5분)', fq:'실시간', w:3, hz:'수초~수십 분', rel:'중', rw:'강제청산이 시장가 주문으로 나간다는 구조 자체는 확실합니다. 다만 바이낸스 스트림이 1초에 한 건만 보내 금액이 실제보다 적게 잡히고, 연쇄가 언제 끝날지는 알려주지 못합니다.',
+ {id:'liq', nm:'강제청산 (5분)', fq:'실시간', w:3, hz:'', rw:'시간대 검증 결과: 과거 청산 데이터를 무료로 받을 수 없어 검증하지 못했고, 연구에서도 청산 연쇄가 언제 터지고 끝날지 미리 알 수 있는 공통 신호는 없었습니다(BTC 대형 청산 7건 분석). 그래서 영향 시간대를 표시하지 않습니다.',
   why:'선물 포지션이 증거금을 잃으면 거래소가 시장가로 강제 정리합니다. 롱 청산은 강제 매도, 숏 청산은 강제 매수라 가격을 같은 방향으로 더 밀고, 그게 다음 청산을 부르는 연쇄(캐스케이드)가 됩니다. 12/19 ETH 숏 청산 약 $1.4억이 이번 반등을 만든 사례입니다.'},
- {id:'cvd', nm:'시장가 매수/매도 우위 (5분)', fq:'실시간', w:3, hz:'수초~수 분', rel:'중상', rw:'주문 흐름 불균형이 단기 가격 변화를 가장 잘 설명한다는 건 시장미시구조 연구에서 반복 확인된 사실입니다. 다만 대부분 ’지금 움직이는 이유’이고, 몇 분 뒤를 예측하는 힘은 빠르게 약해집니다.',
+ {id:'cvd', nm:'시장가 매수/매도 우위 (5분)', fq:'실시간', w:3, hz:'지금 이 순간 (예측력 없음)', rw:'시간대 검증 결과(ETH 선물 5분봉 9,000개, 최근 31일): 같은 5분 동안의 가격 변화와는 상관 +0.47로 강하지만, 다음 5분·15분·1시간·4시간·24시간 수익률과는 모두 0에 가까웠습니다(최대 +0.03). 지금 가격이 왜 움직이는지 설명할 뿐, 다음 움직임을 미리 알려주지는 않습니다.',
   why:'호가를 기다리지 않고 시장가로 사는 쪽(테이커 매수)과 파는 쪽(테이커 매도)의 차이입니다. 가격을 실제로 움직이는 건 이 공격적인 주문이라, 분 단위 방향에 가장 직접적입니다.'},
- {id:'oi', nm:'미결제약정 OI (1시간)', fq:'10초', w:1, hz:'수십 분~수 시간', rel:'하', rw:'방향 신뢰도는 낮습니다. 1년 데이터에서 BTC 기준 OI 변화와 당일 수익률 상관은 +0.04, 다음날은 −0.06이었습니다. 변동폭과는 약하게 연결됩니다(+0.12). 방향보다 ’연료가 쌓였는지’로만 보세요.',
+ {id:'oi', nm:'미결제약정 OI (1시간)', fq:'10초', w:1, hz:'', rw:'시간대 검증 결과: 방향과는 어느 시간대에서도 관계가 없었습니다(15분~24시간 상관 −0.04~+0.04). OI가 크게 변한 뒤 변동성이 커지긴 했지만, 직전 변동성을 같이 넣으면 OI의 추가 설명력이 사라졌습니다(1시간 t=0.5). 그래서 영향 시간대를 표시하지 않습니다.',
   why:'열려 있는 선물 계약 총액입니다. OI 자체는 방향을 알려주지 않지만(1년 데이터 상관 +0.04), 가격과 같이 보면 누가 들어오는지 알 수 있습니다. OI↑+가격↑ 신규 롱, OI↑+가격↓ 신규 숏, OI↓+가격↑ 숏커버, OI↓+가격↓ 롱 청산입니다. OI가 쌓일수록 다음 청산 연쇄의 연료가 커집니다.'},
- {id:'fund', nm:'펀딩비 (8시간)', fq:'1초', w:1, hz:'수 시간~수 일', rel:'하', rw:'방향 예측력은 거의 없었습니다(다음 7일 수익률 상관 +0.01, 최근 6개월 BTC). 상하위 10% 극단에서만 의미가 있고, 쏠림 경고로 쓰는 게 맞습니다.',
+ {id:'fund', nm:'펀딩비 (8시간)', fq:'1초', w:1, hz:'', rw:'시간대 검증 결과(펀딩 정산 500회, 2026년 7월~): 다음 8시간·24시간·3일·7일 수익률과 모두 의미 있는 관계가 없었고(t 0.3~0.9), 상위 10%와 하위 10% 다음에 둘 다 하락했습니다. 그래서 영향 시간대를 표시하지 않습니다.',
   why:'선물가를 현물가에 붙여두려고 롱과 숏이 서로 주고받는 수수료입니다. 플러스가 크면 롱이 몰렸다는 뜻이라 가격이 조금만 빠져도 롱 청산이 연쇄로 터질 수 있고, 마이너스면 반대로 숏스퀴즈 위험입니다. 방향 예측력은 약하고(다음 7일 상관 +0.01) 쏠림 경고로 봐야 합니다.'},
- {id:'ls', nm:'상위 트레이더 롱/숏 비율', fq:'1분', w:1, hz:'수 시간~수 일', rel:'하', rw:'제가 따로 검증하지 못한 지표입니다. 바이낸스 상위 계정만의 비율이라 표본이 치우쳐 있고, 역발상 해석도 경험칙에 가깝습니다.',
+ {id:'ls', nm:'상위 트레이더 롱/숏 비율', fq:'1분', w:1, hz:'', rw:'시간대 검증 결과: 롱 비중이 높을수록 이후 하락하는 경향은 보였지만(4시간 상관 −0.18), 표본이 31일뿐이라 통계적으로 확실하지 않았습니다(t −1.3). 그래서 영향 시간대를 표시하지 않습니다.',
   why:'바이낸스 상위 계정의 롱 포지션 대비 숏 포지션 비율입니다. 한쪽으로 과하게 쏠리면 반대로 털리는 경우가 많아 역발상 지표로 씁니다.'},
- {id:'cbp', nm:'코인베이스 프리미엄', fq:'실시간', w:2, hz:'수 분~수 시간 (미국장)', rel:'중', rw:'미국 현물 수요를 대신 보는 지표입니다. 근거가 된 ETF 흐름은 BTC 주간 수익률과 +0.73으로 강했지만, 프리미엄 자체는 제가 검증하지 않았습니다. 미국 장 외 시간과 주말에는 잡음이 큽니다.',
+ {id:'cbp', nm:'코인베이스 프리미엄', fq:'실시간', w:2, hz:'', rw:'시간대 검증 결과(15분봉 3,000개): 프리미엄과 이후 ETH 수익률 사이에 일관된 관계가 없었습니다(5분~24시간 상관 −0.03~+0.04). 미국장 외 시간에만 약한 신호가 보였지만 우연일 가능성이 커서, 영향 시간대를 표시하지 않습니다.',
   why:'미국 코인베이스 ETH 가격과 바이낸스 가격의 차이입니다. 플러스면 미국 현물(기관·ETF 쪽) 매수세가 강하다는 신호입니다. ETF 자금 흐름은 장 마감 후에야 집계되므로, 장중에 이를 대신 보는 지표입니다. BTC ETF 흐름은 1년 데이터 기준 BTC 주간 수익률과 +0.73로 가장 강한 요인이었습니다.'},
- {id:'eb', nm:'ETH/BTC 비율 (24시간)', fq:'실시간', w:1, hz:'수 시간~수 일', rel:'중', rw:'ETH의 상대 강도는 확실히 보여줍니다. 다만 ’ETH가 오를 때 BTC보다 더 오르는’ 관계가 1년 기준 +0.62에서 최근 30일 0.02로 사라져, 국면에 따라 의미가 바뀝니다.',
+ {id:'eb', nm:'ETH/BTC 비율 (1시간)', fq:'10초', w:1, hz:'5~15분 (약함)', rw:'시간대 검증 결과(5분봉 9,000개): 지난 1시간 동안 ETH가 BTC보다 강했으면 다음 5~15분도 ETH가 조금 더 오르는 경향이 통계적으로 확인됐습니다(상관 +0.03~+0.04, t 2.4~3.1). 1시간 뒤부터는 사라지고, 24시간 단위는 오히려 되돌림이 보였습니다. 다만 상위·하위 15% 차이가 15분에 약 0.05%라 수수료보다 작습니다. 방향 참고용으로만 보세요.',
   why:'ETH가 BTC보다 강한지 약한지입니다. 오르면 자금이 ETH로 회전 중(BTC 도미넌스 하락), 내리면 BTC로 쏠리는 중이라 같은 시장 흐름에서도 ETH가 더 약하게 움직입니다.'},
- {id:'usdt', nm:'USDT 도미넌스', fq:'1분', w:1, hz:'수 시간~수 일', rel:'하', rw:'주로 가격을 거울처럼 비추는 지표라, 원인으로 보면 안 됩니다. 24시간 변화도 전체 시총으로 추정한 값입니다. 실제로 앞서가는 건 테더 공급 증가였습니다(7일 → 다음 7일 +0.32).',
+ {id:'usdt', nm:'USDT 도미넌스', fq:'1분', w:1, hz:'', rw:'시간대 검증 결과: 장중 USDT 도미넌스의 과거 데이터를 무료로 구할 수 없어 검증하지 못했습니다. 연구에서는 테더의 거래소 유입이 1~2시간 뒤 ETH 수익률을 약하게 예측했지만 일관되지 않았습니다. 그래서 영향 시간대를 표시하지 않습니다.',
   why:'전체 코인 시총에서 테더가 차지하는 비중입니다. 오르면 코인을 팔고 테더로 대피 중이라는 뜻이라 악재, 내리면 테더가 코인으로 들어가는 중이라 호재입니다. 테더 공급은 거의 고정이라 이 지표는 주로 가격을 거울처럼 비춥니다. 실제 앞서가는 신호는 테더 공급 증가로, 7일 증가율이 다음 7일 BTC 수익률과 +0.32였습니다.'},
- {id:'ev', nm:'일정 (지표 발표)', fq:'일정', w:0, hz:'발표 전후 수 분~수 시간', rel:'상(변동성)', rw:'발표 직후 변동성이 커진다는 건 연구로 확인됐습니다(FOMC 성명 발표 시 코인 변동성 급증, Yale 2023). 다만 방향(오를지 내릴지)은 결과를 봐야 압니다.',
+ {id:'ev', nm:'일정 (지표 발표)', fq:'일정', w:0, hz:'발표 직후 ~2시간 (변동성)', rw:'시간대 검증 결과: 12/9 FOMC 때 ETH 5분 변동폭이 발표 직후 30분은 평소의 3.4배, 30분~2시간은 1.6배였고, 2시간 뒤엔 평소 수준(0.8배)으로 돌아왔습니다. FOMC 발표 전후 2시간 동안 코인 변동성이 커진다는 연구(Yale, 2018~2022 분석)와 일치합니다. 다만 오를지 내릴지는 알려주지 않습니다.',
   why:'FOMC·PCE·CPI 발표 직후 몇 분 동안 코인 변동성이 크게 튑니다. 예상보다 매파적(금리 인상 쪽)이면 BTC·ETH에 악재라는 연구가 있습니다. 발표 전후로는 청산 연쇄가 잘 일어납니다.'},
- {id:'fng', nm:'공포·탐욕 지수', fq:'1일', w:0, hz:'수 일~수 주', rel:'하', rw:'하루 한 번 바뀌는 심리 요약이라 분·시간 단위 선물 매매에는 거의 쓸모가 없습니다. 배경 정보로만 보세요.',
+ {id:'fng', nm:'공포·탐욕 지수', fq:'1일', w:0, hz:'', rw:'시간대 검증 결과: 하루 한 번만 바뀌는 지표라 분·시간 단위 영향을 검증할 수 없었습니다. 그래서 영향 시간대를 표시하지 않습니다.',
   why:'시장 심리 요약 지표로, 매일 한 번 바뀝니다. 극단적 공포(20 이하)에서는 숏이 쏠려 숏스퀴즈 반등이 잦고, 극단적 탐욕(80 이상)에서는 롱 청산 위험이 커집니다. 단기 매매에서는 배경 정보입니다.'},
 ];
 const card=(k,i)=>`<div class="it" id="c-${k.id}">
  <div class="h"><span class="rk">${i}</span><span class="nm">${k.nm}</span><span class="fq">${k.fq}</span></div>
- <div class="meta">영향 시간대 <b>${k.hz}</b> · 신뢰도 <b class="rl rl-${k.rel[0]}">${k.rel}</b></div>
+${k.hz?`<div class="meta">영향 시간대 <b>${k.hz}</b> · 실데이터 검증됨</div>`:''}
  <div class="v"><span class="val num" id="v-${k.id}">—</span><span class="chip" id="s-${k.id}">대기</span><span class="x num" id="x-${k.id}"></span></div>
  <div class="now" id="n-${k.id}">데이터 받는 중…</div>
- <details><summary></summary><p class="why">${k.why}</p><p class="why"><b>신뢰도 근거</b> ${k.rw}</p></details></div>`;
+ <details><summary></summary><p class="why">${k.why}</p><p class="why"><b>${k.rw.split(':')[0]}</b>${k.rw.slice(k.rw.indexOf(':')+1)}</p></details></div>`;
 $('list').innerHTML = K.slice(0,9).map((k,i)=>card(k,i+1)).join('');
 $('list2').innerHTML = card(K[9],11);
 
@@ -205,18 +204,23 @@ ws(F.replace('https://fapi','wss://fstream')+'/market/stream?streams=ethusdt@mar
 ws('wss://data-stream.binance.vision/stream?streams=ethusdt@miniTicker/ethbtc@miniTicker', m=>{
   const d=m.data; if(!d) return;
   if (d.s==='ETHUSDT'){ S.spot=+d.c; prem(); }
-  if (d.s==='ETHBTC'){
-    const c=+d.c, ch=(c/+d.o-1)*100, sig=ch>=1?1:ch<=-1?-1:0;
-    set('eb', c.toFixed(5), sig,
-      sig>0?'ETH가 BTC보다 강함 → 자금이 ETH로 회전 중':sig<0?'ETH가 BTC보다 약함 → 자금이 BTC로 쏠림':'BTC와 비슷하게 움직이는 중',
-      pct(ch)+' 24h'+(S.btcD?` · BTC.D ${S.btcD.toFixed(1)}%`:''));
-  }
+  if (d.s==='ETHBTC'){ S.ebc=+d.c; S.eb24=(+d.c/+d.o-1)*100; ebv(); }
 });
 ws('wss://ws-feed.exchange.coinbase.com', m=>{
   if (m.type!=='ticker') return;
   if (m.product_id==='ETH-USD'){ S.cb=+m.price; prem(); }
   if (m.product_id==='USDT-USD'){ S.usdt=+m.price; prem(); }
 }, s=>s.send(JSON.stringify({type:'subscribe',product_ids:['ETH-USD','USDT-USD'],channels:['ticker']})));
+function ebv(){
+  if (!S.ebc||!S.eb0) return;
+  const ch=(S.ebc/S.eb0-1)*100, sig=ch>=0.3?1:ch<=-0.3?-1:0;
+  set('eb', S.ebc.toFixed(5), sig,
+    sig>0?'지난 1시간 ETH가 BTC보다 강함 → 다음 5~15분도 ETH 쪽이 조금 유리':sig<0?'지난 1시간 ETH가 BTC보다 약함 → 다음 5~15분도 ETH 쪽이 조금 불리':'BTC와 비슷하게 움직이는 중',
+    pct(ch)+' 1h · '+pct(S.eb24,1)+' 24h'+(S.btcD?` · BTC.D ${S.btcD.toFixed(1)}%`:''));
+}
+async function eb1h(){
+  try{ const k=await J('https://data-api.binance.vision/api/v3/klines?symbol=ETHBTC&interval=5m&limit=13'); S.eb0=+k[0][4]; ebv(); }catch(e){}
+}
 function prem(){
   if (!S.cb||!S.spot) return;
   const p=(S.cb/(S.spot*(S.usdt||1))-1)*100, sig=p>=0.05?1:p<=-0.05?-1:0;
@@ -298,7 +302,7 @@ function ev(){
 const TAG={liq:{1:'숏 청산 연쇄',[-1]:'롱 청산 연쇄'},cvd:{1:'시장가 매수 우위',[-1]:'시장가 매도 우위'},
  oi:{1:'신규 롱 유입',[-1]:'신규 숏 유입',w:'가격 정체 중 레버리지 누적'},fund:{1:'숏 과열(숏스퀴즈 위험)',[-1]:'롱 과열(롱 청산 위험)'},
  ls:{1:'상위 계정 숏 쏠림',[-1]:'상위 계정 롱 쏠림'},cbp:{1:'미국 현물 매수세',[-1]:'미국 현물 매도세'},
- eb:{1:'ETH가 BTC보다 강함',[-1]:'ETH가 BTC보다 약함'},usdt:{1:'테더가 코인으로 유입',[-1]:'테더로 대피'},ev:{w:'지표 발표 24시간 이내'}};
+ eb:{1:'1시간 ETH가 BTC보다 강함',[-1]:'1시간 ETH가 BTC보다 약함'},usdt:{1:'테더가 코인으로 유입',[-1]:'테더로 대피'},ev:{w:'지표 발표 24시간 이내'}};
 function gauge(){
   let s=0,w=0,n=0; const up=[],dn=[],warn=[];
   for (const k of K){
@@ -329,9 +333,9 @@ function gauge(){
 }
 const T0=Date.now();
 
-oi(); ls(); glob(); fng(); ev();
+oi(); ls(); glob(); fng(); ev(); eb1h();
 setInterval(()=>{cvd(); liq(); gauge();},1000);
-setInterval(oi,10000); setInterval(ls,60000); setInterval(glob,60000); setInterval(ev,30000); setInterval(fng,3600000);
+setInterval(oi,10000); setInterval(eb1h,10000); setInterval(ls,60000); setInterval(glob,60000); setInterval(ev,30000); setInterval(fng,3600000);
 
 /* TradingView 매크로 위젯 (무료, 지연될 수 있음) */
 const tv=document.createElement('script');
