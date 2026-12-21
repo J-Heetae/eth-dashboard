@@ -20,24 +20,31 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Geist,-apple-s
 <style>
 .top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 16px 10px}
 .row1{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-.px{font-size:34px;font-weight:700;line-height:1.05;letter-spacing:-.5px}
+.px{font-size:24px;font-weight:700;line-height:1.05;letter-spacing:-.5px}
 .chg{font-size:15px;font-weight:500}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--neu);display:inline-block;margin-left:auto;align-self:center}
 .dot.on{background:var(--up)}.dot.off{background:var(--dn)}
 .sub{color:var(--mut);font-size:12px}
-.gauge{margin-top:8px;display:flex;align-items:center;gap:10px}
-.bar{flex:1;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--dn),#3a3c41 50%,var(--up));position:relative}
-.pin{position:absolute;top:-4px;width:4px;height:16px;border-radius:2px;background:var(--ink);left:50%;transform:translateX(-50%);transition:left .4s}
-.glab{font-weight:700;font-size:14px;white-space:nowrap}
+.verdict{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.vbig{font-size:30px;font-weight:700;line-height:1.05;white-space:nowrap}
+.vsc{font-size:13px;color:var(--mut)}
+.bar{flex:1;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--dn),#3a3c41 50%,var(--up));position:relative;margin:2px 0 4px}
+.pin{position:absolute;top:-4px;width:4px;height:18px;border-radius:2px;background:var(--ink);left:50%;transform:translateX(-50%);transition:left .4s}
+.ends{display:flex;justify-content:space-between;font-size:11px;color:var(--mut)}
+.sum{font-size:14px;margin:8px 0 10px;line-height:1.45}
+.row1{border-top:1px solid var(--line);padding-top:8px}
 </style>
 <header class="top">
+  <div class="verdict"><span class="vbig" id="vbig">신호 모으는 중</span><span class="vsc num" id="vsc"></span></div>
+  <div class="bar"><span class="pin" id="pin"></span></div>
+  <div class="ends"><span>숏 쪽</span><span>중립</span><span>롱 쪽</span></div>
+  <div class="sum" id="sum">거래소 데이터를 받는 중입니다…</div>
   <div class="row1">
     <span class="px num" id="px">—</span>
     <span class="chg num" id="chg"></span>
     <span class="dot" id="dot" title="연결 상태"></span>
   </div>
   <div class="sub"><span>ETHUSDT 무기한 마크가격</span> · <span id="upd">연결 중…</span></div>
-  <div class="gauge"><span class="sub">단기 압력</span><div class="bar"><span class="pin" id="pin"></span></div><span class="glab" id="glab">—</span></div>
 </header>
 
 <style>
@@ -79,7 +86,7 @@ details[open] summary::before{content:"접기 ▴"}
 
   <div id="list2"></div>
 
-  <p class="foot">데이터: Binance 선물·현물 공개 API, Coinbase, CoinGecko, alternative.me, TradingView 위젯(매크로는 지연될 수 있음). 신호 기준값은 경험적 기준이며 참고용입니다. 투자 조언이 아닙니다. 바이낸스 청산 스트림은 1초에 한 건만 보내 실제 청산액보다 적게 잡힙니다. 청산·체결 누적은 페이지를 연 시점부터 계산합니다.</p>
+  <p class="foot">데이터: Binance 선물·현물 공개 API, Coinbase, CoinGecko, alternative.me, TradingView 위젯(매크로는 지연될 수 있음). 맨 위 롱/숏 판정은 1~8번 신호를 단기 영향 크기(청산·체결 3, OI·펀딩·코인베이스 2, 나머지 1)로 가중 합산한 값입니다. 신호 기준값은 경험적 기준이며 참고용입니다. 투자 조언이 아닙니다. 바이낸스 청산 스트림은 1초에 한 건만 보내 실제 청산액보다 적게 잡힙니다. 청산·체결 누적은 페이지를 연 시점부터 계산합니다.</p>
 </main>
 
 <script>
@@ -116,7 +123,7 @@ const card=(k,i)=>`<div class="it" id="c-${k.id}">
 $('list').innerHTML = K.slice(0,9).map((k,i)=>card(k,i+1)).join('');
 $('list2').innerHTML = card(K[9],11);
 
-const S = {sig:{}};
+const S = {sig:{}, raw:{}};
 const fmt = (n,d=2)=> n==null||isNaN(n)?'—':n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
 const usd = n => { const a=Math.abs(n); const s=n<0?'−':''; return a>=1e9?s+'$'+(a/1e9).toFixed(2)+'B':a>=1e6?s+'$'+(a/1e6).toFixed(2)+'M':a>=1e3?s+'$'+(a/1e3).toFixed(0)+'K':s+'$'+a.toFixed(0); };
 const pct = (n,d=2)=> n==null||isNaN(n)?'—':(n>0?'+':n<0?'−':'')+Math.abs(n).toFixed(d)+'%';
@@ -126,7 +133,7 @@ function set(id, val, sig, now, extra){
   c.textContent = sig>0?'호재':sig<0?'악재':sig==='w'?'주의':'중립';
   $('n-'+id).textContent = now;
   $('x-'+id).textContent = extra||'';
-  S.sig[id] = typeof sig==='number'?sig:0;
+  S.sig[id] = typeof sig==='number'?sig:0; S.raw[id]=sig;
 }
 
 /* --- 체결/청산 누적 버퍼 (초 단위 버킷) --- */
@@ -281,17 +288,40 @@ function ev(){
   set('ev', n, near?'w':0, near?'24시간 안에 발표 → 발표 직후 변동성 급증, 청산 연쇄 잘 나는 구간':'아직 여유 있음', left+(up[1]?` · 다음: ${up[1][0]}`:''));
 }
 
-/* 종합 압력 */
+/* 종합: 롱/숏 판정 + 한 줄 요약 */
+const TAG={liq:{1:'숏 청산 연쇄',[-1]:'롱 청산 연쇄'},cvd:{1:'시장가 매수 우위',[-1]:'시장가 매도 우위'},
+ oi:{1:'신규 롱 유입',[-1]:'신규 숏 유입',w:'가격 정체 중 레버리지 누적'},fund:{1:'숏 과열(숏스퀴즈 위험)',[-1]:'롱 과열(롱 청산 위험)'},
+ ls:{1:'상위 계정 숏 쏠림',[-1]:'상위 계정 롱 쏠림'},cbp:{1:'미국 현물 매수세',[-1]:'미국 현물 매도세'},
+ eb:{1:'ETH가 BTC보다 강함',[-1]:'ETH가 BTC보다 약함'},usdt:{1:'테더가 코인으로 유입',[-1]:'테더로 대피'},ev:{w:'지표 발표 24시간 이내'}};
 function gauge(){
-  let s=0,w=0; for (const k of K){ if(!k.w) continue; w+=k.w; s+=(S.sig[k.id]||0)*k.w; }
-  const v = w? s/w : 0;
+  let s=0,w=0,n=0; const up=[],dn=[],warn=[];
+  for (const k of K){
+    const r=S.raw[k.id]; if (r===undefined) continue;
+    if (r==='w'){ if(TAG[k.id]?.w) warn.push(TAG[k.id].w); continue; }
+    if (!k.w) continue;
+    n++; w+=k.w; s+=r*k.w;
+    if (r>0) up.push([k.w,TAG[k.id][1]]); if (r<0) dn.push([k.w,TAG[k.id][-1]]);
+  }
+  const tw=K.reduce((a,k)=>a+(k.w||0),0), v = tw? s/tw : 0;
   $('pin').style.left = (50+v*50)+'%';
-  const g=$('glab'); g.textContent = v>=0.2?'상승 우세':v<=-0.2?'하락 우세':'중립';
-  g.style.color = v>=0.2?'var(--up)':v<=-0.2?'var(--dn)':'var(--mut)';
+  const big=$('vbig'), lab = v>=0.35?'롱 우세':v>=0.15?'약한 롱 우세':v<=-0.35?'숏 우세':v<=-0.15?'약한 숏 우세':'중립 · 관망';
+  big.textContent = n? lab : '신호 모으는 중';
+  big.style.color = v>=0.15?'var(--up)':v<=-0.15?'var(--dn)':'var(--ink)';
+  $('vsc').textContent = n? `점수 ${v>0?'+':''}${Math.round(v*100)} · 신호 ${n}/8개` : '';
+  const pick=a=>a.sort((x,y)=>y[0]-x[0]).slice(0,2).map(x=>x[1]).join(', ');
+  let line;
+  if (!n) line='거래소 데이터를 받는 중입니다…';
+  else if (v>=0.15) line=`${pick(up)} → 상승 쪽 힘이 큼`+(dn.length?`. 반대 신호: ${pick(dn)}`:'');
+  else if (v<=-0.15) line=`${pick(dn)} → 하락 쪽 힘이 큼`+(up.length?`. 반대 신호: ${pick(up)}`:'');
+  else line = (up.length||dn.length)?`상승(${pick(up)||'없음'})과 하락(${pick(dn)||'없음'}) 신호가 맞서 방향성 약함`:'뚜렷한 신호 없음 → 방향성 약함';
+  if (warn.length) line+=` · 주의: ${warn.join(', ')}`;
+  if (n && (Date.now()-T0)<300000) line+=' · 체결·청산은 열고 5분간 쌓는 중';
+  $('sum').textContent=line;
   const age = (Date.now()-last)/1000, dot=$('dot');
   dot.className = 'dot '+(last&&age<5?'on':'off');
   $('upd').textContent = last? (age<5?'실시간 연결됨':'연결 끊김, 재연결 중…') : '연결 중…';
 }
+const T0=Date.now();
 
 oi(); ls(); glob(); fng(); ev();
 setInterval(()=>{cvd(); liq(); gauge();},1000);
