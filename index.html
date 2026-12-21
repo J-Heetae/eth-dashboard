@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ETH 단기 영향 요인</title>
+<meta name="description" content="이더리움 선물 단기 변동에 영향을 주는 요인을 실시간으로 보여주는 대시보드">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#141517;--card:#1c1d20;--line:#2a2c30;--ink:#eceef0;--mut:#8b9096;--acc:#ff4f00;--up:#16c784;--dn:#ff4d4f;--neu:#6b7178}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Geist,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip}
+.num{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 16px 10px}
+.row1{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.px{font-size:34px;font-weight:700;line-height:1.05;letter-spacing:-.5px}
+.chg{font-size:15px;font-weight:500}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--neu);display:inline-block;margin-left:auto;align-self:center}
+.dot.on{background:var(--up)}.dot.off{background:var(--dn)}
+.sub{color:var(--mut);font-size:12px}
+.gauge{margin-top:8px;display:flex;align-items:center;gap:10px}
+.bar{flex:1;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--dn),#3a3c41 50%,var(--up));position:relative}
+.pin{position:absolute;top:-4px;width:4px;height:16px;border-radius:2px;background:var(--ink);left:50%;transform:translateX(-50%);transition:left .4s}
+.glab{font-weight:700;font-size:14px;white-space:nowrap}
+</style>
+<header class="top">
+  <div class="row1">
+    <span class="px num" id="px">—</span>
+    <span class="chg num" id="chg"></span>
+    <span class="dot" id="dot" title="연결 상태"></span>
+  </div>
+  <div class="sub"><span>ETHUSDT 무기한 마크가격</span> · <span id="upd">연결 중…</span></div>
+  <div class="gauge"><span class="sub">단기 압력</span><div class="bar"><span class="pin" id="pin"></span></div><span class="glab" id="glab">—</span></div>
+</header>
+
+<style>
+main{max-width:720px;margin:0 auto;padding:8px 12px 40px}
+.it{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:8px}
+.h{display:flex;align-items:center;gap:8px}
+.rk{color:var(--mut);font-size:12px;width:16px;flex:none}
+.nm{font-weight:500;flex:1}
+.fq{color:var(--mut);font-size:11px;flex:none}
+.v{display:flex;align-items:center;gap:8px;margin-top:4px;flex-wrap:wrap}
+.val{font-size:20px;font-weight:700}
+.chip{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:#2a2c30;color:var(--mut)}
+.chip.up{background:rgba(22,199,132,.15);color:var(--up)}
+.chip.dn{background:rgba(255,77,79,.15);color:var(--dn)}
+.chip.wr{background:rgba(255,79,0,.15);color:var(--acc)}
+.x{font-size:12px;color:var(--mut)}
+.now{margin-top:4px;font-size:14px}
+details{margin-top:4px}
+summary{cursor:pointer;color:var(--mut);font-size:12px;list-style:none;min-height:24px}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"원리 보기 ▾"}
+details[open] summary::before{content:"접기 ▴"}
+.why{font-size:13px;color:#c4c8cc;margin:4px 0 0}
+.grp{color:var(--mut);font-size:12px;margin:18px 4px 0}
+.foot{color:var(--mut);font-size:12px;margin:20px 4px 0}
+.foot a{color:var(--mut)}
+.tv{margin-top:8px;min-height:60px}
+</style>
+<main>
+  <div class="grp">위쪽일수록 분~시간 단위 ETH 변동에 직접 영향</div>
+  <div id="list"></div>
+
+  <div class="it" id="macro">
+    <div class="h"><span class="rk">10</span><span class="nm">미국 매크로 (나스닥 · 달러 · VIX)</span><span class="fq">미국장 시간</span></div>
+    <div class="now">나스닥↑·달러↓·VIX↓ = ETH에 호재, 반대면 악재. 미국 장중과 지표 발표 직후에 영향이 커집니다.</div>
+    <div class="tv" id="tv"></div>
+    <details><summary></summary><p class="why">위험자산 심리가 BTC를 거쳐 ETH로 전달됩니다. 1년 데이터 기준 BTC와 나스닥 일간 상관 +0.48, VIX −0.43, 달러 −0.20. 다만 BTC 영향을 빼면 ETH와 나스닥의 직접 상관은 +0.13에 그쳐, 몇 분 단위 매매에서는 위 1~6번이 먼저입니다.</p></details>
+  </div>
+
+  <div id="list2"></div>
+
+  <p class="foot">데이터: Binance 선물·현물 공개 API, Coinbase, CoinGecko, alternative.me, TradingView 위젯(매크로는 지연될 수 있음). 신호 기준값은 경험적 기준이며 참고용입니다. 투자 조언이 아닙니다. 바이낸스 청산 스트림은 1초에 한 건만 보내 실제 청산액보다 적게 잡힙니다. 청산·체결 누적은 페이지를 연 시점부터 계산합니다.</p>
+</main>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const F = 'https://fapi.binance.com';
+const K = [
+ {id:'liq', nm:'강제청산 (5분)', fq:'실시간', w:3,
+  why:'선물 포지션이 증거금을 잃으면 거래소가 시장가로 강제 정리합니다. 롱 청산은 강제 매도, 숏 청산은 강제 매수라 가격을 같은 방향으로 더 밀고, 그게 다음 청산을 부르는 연쇄(캐스케이드)가 됩니다. 12/19 ETH 숏 청산 약 $1.4억이 이번 반등을 만든 사례입니다.'},
+ {id:'cvd', nm:'시장가 매수/매도 우위 (5분)', fq:'실시간', w:3,
+  why:'호가를 기다리지 않고 시장가로 사는 쪽(테이커 매수)과 파는 쪽(테이커 매도)의 차이입니다. 가격을 실제로 움직이는 건 이 공격적인 주문이라, 분 단위 방향에 가장 직접적입니다.'},
+ {id:'oi', nm:'미결제약정 OI (1시간)', fq:'10초', w:2,
+  why:'열려 있는 선물 계약 총액입니다. OI 자체는 방향을 알려주지 않지만(1년 데이터 상관 +0.04), 가격과 같이 보면 누가 들어오는지 알 수 있습니다. OI↑+가격↑ 신규 롱, OI↑+가격↓ 신규 숏, OI↓+가격↑ 숏커버, OI↓+가격↓ 롱 청산입니다. OI가 쌓일수록 다음 청산 연쇄의 연료가 커집니다.'},
+ {id:'fund', nm:'펀딩비 (8시간)', fq:'1초', w:2,
+  why:'선물가를 현물가에 붙여두려고 롱과 숏이 서로 주고받는 수수료입니다. 플러스가 크면 롱이 몰렸다는 뜻이라 가격이 조금만 빠져도 롱 청산이 연쇄로 터질 수 있고, 마이너스면 반대로 숏스퀴즈 위험입니다. 방향 예측력은 약하고(다음 7일 상관 +0.01) 쏠림 경고로 봐야 합니다.'},
+ {id:'ls', nm:'상위 트레이더 롱/숏 비율', fq:'1분', w:1,
+  why:'바이낸스 상위 계정의 롱 포지션 대비 숏 포지션 비율입니다. 한쪽으로 과하게 쏠리면 반대로 털리는 경우가 많아 역발상 지표로 씁니다.'},
+ {id:'cbp', nm:'코인베이스 프리미엄', fq:'실시간', w:2,
+  why:'미국 코인베이스 ETH 가격과 바이낸스 가격의 차이입니다. 플러스면 미국 현물(기관·ETF 쪽) 매수세가 강하다는 신호입니다. ETF 자금 흐름은 장 마감 후에야 집계되므로, 장중에 이를 대신 보는 지표입니다. BTC ETF 흐름은 1년 데이터 기준 BTC 주간 수익률과 +0.73로 가장 강한 요인이었습니다.'},
+ {id:'eb', nm:'ETH/BTC 비율 (24시간)', fq:'실시간', w:1,
+  why:'ETH가 BTC보다 강한지 약한지입니다. 오르면 자금이 ETH로 회전 중(BTC 도미넌스 하락), 내리면 BTC로 쏠리는 중이라 같은 시장 흐름에서도 ETH가 더 약하게 움직입니다.'},
+ {id:'usdt', nm:'USDT 도미넌스', fq:'1분', w:1,
+  why:'전체 코인 시총에서 테더가 차지하는 비중입니다. 오르면 코인을 팔고 테더로 대피 중이라는 뜻이라 악재, 내리면 테더가 코인으로 들어가는 중이라 호재입니다. 테더 공급은 거의 고정이라 이 지표는 주로 가격을 거울처럼 비춥니다. 실제 앞서가는 신호는 테더 공급 증가로, 7일 증가율이 다음 7일 BTC 수익률과 +0.32였습니다.'},
+ {id:'ev', nm:'일정 (지표 발표)', fq:'일정', w:0,
+  why:'FOMC·PCE·CPI 발표 직후 몇 분 동안 코인 변동성이 크게 튑니다. 예상보다 매파적(금리 인상 쪽)이면 BTC·ETH에 악재라는 연구가 있습니다. 발표 전후로는 청산 연쇄가 잘 일어납니다.'},
+ {id:'fng', nm:'공포·탐욕 지수', fq:'1일', w:0,
+  why:'시장 심리 요약 지표로, 매일 한 번 바뀝니다. 극단적 공포(20 이하)에서는 숏이 쏠려 숏스퀴즈 반등이 잦고, 극단적 탐욕(80 이상)에서는 롱 청산 위험이 커집니다. 단기 매매에서는 배경 정보입니다.'},
+];
+const card=(k,i)=>`<div class="it" id="c-${k.id}">
+ <div class="h"><span class="rk">${i}</span><span class="nm">${k.nm}</span><span class="fq">${k.fq}</span></div>
+ <div class="v"><span class="val num" id="v-${k.id}">—</span><span class="chip" id="s-${k.id}">대기</span><span class="x num" id="x-${k.id}"></span></div>
+ <div class="now" id="n-${k.id}">데이터 받는 중…</div>
+ <details><summary></summary><p class="why">${k.why}</p></details></div>`;
+$('list').innerHTML = K.slice(0,9).map((k,i)=>card(k,i+1)).join('');
+$('list2').innerHTML = card(K[9],11);
+
+const S = {sig:{}};
+const fmt = (n,d=2)=> n==null||isNaN(n)?'—':n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const usd = n => { const a=Math.abs(n); const s=n<0?'−':''; return a>=1e9?s+'$'+(a/1e9).toFixed(2)+'B':a>=1e6?s+'$'+(a/1e6).toFixed(2)+'M':a>=1e3?s+'$'+(a/1e3).toFixed(0)+'K':s+'$'+a.toFixed(0); };
+const pct = (n,d=2)=> n==null||isNaN(n)?'—':(n>0?'+':n<0?'−':'')+Math.abs(n).toFixed(d)+'%';
+function set(id, val, sig, now, extra){
+  $('v-'+id).textContent = val;
+  const c=$('s-'+id); c.className='chip '+(sig>0?'up':sig<0?'dn':sig==='w'?'wr':'');
+  c.textContent = sig>0?'호재':sig<0?'악재':sig==='w'?'주의':'중립';
+  $('n-'+id).textContent = now;
+  $('x-'+id).textContent = extra||'';
+  S.sig[id] = typeof sig==='number'?sig:0;
+}
+
+/* --- 체결/청산 누적 버퍼 (초 단위 버킷) --- */
+const T = new Map(); const L = [];
+function trim(){
+  const cut = Date.now()-300000;
+  for (const k of T.keys()) if (k<cut) T.delete(k); else break;
+  while (L.length && L[0].t<cut) L.shift();
+}
+function cvd(){
+  trim(); let b=0,s=0; for (const v of T.values()){b+=v[0];s+=v[1];}
+  if (b+s===0) return;
+  const r=b/(b+s), net=b-s;
+  const sig = r>0.55?1:r<0.45?-1:0;
+  set('cvd', usd(net), sig,
+    sig>0?'시장가 매수가 매도보다 많음 → 단기 상승 압력':sig<0?'시장가 매도가 매수보다 많음 → 단기 하락 압력':'매수·매도 균형 → 방향성 약함',
+    `매수 비중 ${(r*100).toFixed(0)}%`);
+}
+function liq(){
+  trim(); let lg=0,sh=0; for (const x of L){ if (x.long) lg+=x.usd; else sh+=x.usd; }
+  let sig=0, now='청산 조용함 → 연쇄 위험 낮음';
+  if (lg+sh>=200000){
+    if (sh>2*lg && sh>=500000){sig=1; now='숏 강제청산 우세 → 강제 매수로 상승 가속(숏스퀴즈)';}
+    else if (lg>2*sh && lg>=500000){sig=-1; now='롱 강제청산 우세 → 강제 매도로 하락 가속';}
+    else now='양쪽 청산 발생 → 변동성 커지는 중';
+  }
+  set('liq', usd(lg+sh), sig, now, `롱 ${usd(lg)} · 숏 ${usd(sh)}`);
+}
+
+/* --- 웹소켓 --- */
+let last=0;
+function ws(url, onmsg, onopen){
+  let sock, retry=1000;
+  const open=()=>{
+    sock=new WebSocket(url);
+    sock.onopen=()=>{retry=1000; onopen&&onopen(sock);};
+    sock.onmessage=e=>{ try{onmsg(JSON.parse(e.data));}catch(_){} };
+    sock.onclose=()=>{ setTimeout(open, retry); retry=Math.min(retry*2,15000); };
+    sock.onerror=()=>sock.close();
+  };
+  open();
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden && sock.readyState>1) open(); });
+}
+ws(F.replace('https://fapi','wss://fstream')+'/market/stream?streams=ethusdt@markPrice@1s/ethusdt@aggTrade/ethusdt@forceOrder/ethusdt@ticker', m=>{
+  const d=m.data; if(!d) return; last=Date.now();
+  if (d.e==='markPriceUpdate'){
+    S.mark=+d.p; $('px').textContent='$'+fmt(S.mark);
+    const r=+d.r*100, nx=Math.max(0,d.T-Date.now());
+    const h=Math.floor(nx/3600000), mi=Math.floor(nx%3600000/60000);
+    const sig = r>=0.03?-1:r<=-0.01?1:0;
+    set('fund', pct(r,4), sig,
+      sig<0?'롱 과열 → 조금만 빠져도 롱 청산 연쇄 위험':sig>0?'숏 과열 → 조금만 올라도 숏스퀴즈 위험':'정상 범위 → 쏠림 없음',
+      `다음 정산 ${h}시간 ${mi}분 후`);
+  } else if (d.e==='aggTrade'){
+    const k=Math.floor(d.T/1000)*1000, v=T.get(k)||[0,0], u=+d.p*+d.q;
+    if (d.m) v[1]+=u; else v[0]+=u; T.set(k,v);
+  } else if (d.e==='forceOrder'){
+    const o=d.o; L.push({t:o.T, long:o.S==='SELL', usd:+o.ap*+o.z}); liq();
+  } else if (d.e==='24hrTicker'){
+    S.chg=+d.P; const c=$('chg'); c.textContent=pct(S.chg)+' 24h'; c.style.color=S.chg>=0?'var(--up)':'var(--dn)';
+  }
+});
+ws('wss://data-stream.binance.vision/stream?streams=ethusdt@miniTicker/ethbtc@miniTicker', m=>{
+  const d=m.data; if(!d) return;
+  if (d.s==='ETHUSDT'){ S.spot=+d.c; prem(); }
+  if (d.s==='ETHBTC'){
+    const c=+d.c, ch=(c/+d.o-1)*100, sig=ch>=1?1:ch<=-1?-1:0;
+    set('eb', c.toFixed(5), sig,
+      sig>0?'ETH가 BTC보다 강함 → 자금이 ETH로 회전 중':sig<0?'ETH가 BTC보다 약함 → 자금이 BTC로 쏠림':'BTC와 비슷하게 움직이는 중',
+      pct(ch)+' 24h'+(S.btcD?` · BTC.D ${S.btcD.toFixed(1)}%`:''));
+  }
+});
+ws('wss://ws-feed.exchange.coinbase.com', m=>{
+  if (m.type!=='ticker') return;
+  if (m.product_id==='ETH-USD'){ S.cb=+m.price; prem(); }
+  if (m.product_id==='USDT-USD'){ S.usdt=+m.price; prem(); }
+}, s=>s.send(JSON.stringify({type:'subscribe',product_ids:['ETH-USD','USDT-USD'],channels:['ticker']})));
+function prem(){
+  if (!S.cb||!S.spot) return;
+  const p=(S.cb/(S.spot*(S.usdt||1))-1)*100, sig=p>=0.05?1:p<=-0.05?-1:0;
+  set('cbp', pct(p,3), sig,
+    sig>0?'미국 현물 매수세 강함(기관·ETF 쪽) → 호재':sig<0?'미국 쪽 매도 우위 → 악재':'미국·해외 수급 비슷',
+    `코인베이스 $${fmt(S.cb)} · 바이낸스 ${fmt(S.spot)} USDT`);
+}
+
+/* --- REST 폴링 --- */
+const J = u => fetch(u).then(r=>{ if(!r.ok) throw r.status; return r.json(); });
+async function oi(){
+  try{
+    const [h,k] = await Promise.all([
+      J(F+'/futures/data/openInterestHist?symbol=ETHUSDT&period=5m&limit=13'),
+      J(F+'/fapi/v1/klines?symbol=ETHUSDT&interval=5m&limit=13')]);
+    const now = await J(F+'/fapi/v1/openInterest?symbol=ETHUSDT');
+    const cur = +now.openInterest*(S.mark||+k[k.length-1][4]);
+    const o0 = +h[0].sumOpenInterestValue;
+    const doi=(cur/o0-1)*100, dp=((S.mark||+k[k.length-1][4])/+k[0][1]-1)*100;
+    let sig=0, msg='레버리지 변화 작음';
+    if (doi>=1 && dp>=0.3){sig=1; msg='신규 롱 유입 → 상승에 힘 (쌓일수록 롱 청산 연료)';}
+    else if (doi>=1 && dp<=-0.3){sig=-1; msg='신규 숏 유입 → 하락 압력 (쌓일수록 숏스퀴즈 연료)';}
+    else if (doi<=-1 && dp>=0.3){msg='숏커버 반등 → 새 매수 없이 오르는 중, 지속력 약할 수 있음';}
+    else if (doi<=-1 && dp<=-0.3){msg='롱 청산으로 하락 → 레버리지가 털리는 중';}
+    else if (doi>=1){sig='w'; msg='가격은 그대로인데 레버리지만 쌓임 → 곧 큰 변동 가능';}
+    else if (doi<=-1){msg='레버리지 줄어드는 중 → 변동성 진정 쪽';}
+    set('oi', usd(cur), sig, msg, `OI ${pct(doi)} · 가격 ${pct(dp)} (1h)`);
+  }catch(e){ $('n-oi').textContent='불러오기 실패, 재시도 중'; }
+}
+async function ls(){
+  try{
+    const [t,g] = await Promise.all([
+      J(F+'/futures/data/topLongShortPositionRatio?symbol=ETHUSDT&period=5m&limit=1'),
+      J(F+'/futures/data/globalLongShortAccountRatio?symbol=ETHUSDT&period=5m&limit=1')]);
+    const r=+t[0].longShortRatio, gr=+g[0].longShortRatio;
+    const sig = r>=2?-1:r<=0.8?1:0;
+    set('ls', r.toFixed(2), sig,
+      sig<0?'상위 계정이 롱에 쏠림 → 반대로 털릴 위험':sig>0?'상위 계정이 숏에 쏠림 → 숏스퀴즈 가능':'쏠림 크지 않음',
+      `롱 ${(r/(1+r)*100).toFixed(0)}% · 전체 계정 ${gr.toFixed(2)}`);
+  }catch(e){ $('n-ls').textContent='불러오기 실패, 재시도 중'; }
+}
+async function glob(){
+  try{
+    const g=(await J('https://api.coingecko.com/api/v3/global')).data;
+    const d=g.market_cap_percentage.usdt, tot=g.market_cap_change_percentage_24h_usd;
+    S.btcD=g.market_cap_percentage.btc;
+    const dch = d*(1/(1+tot/100)-1);
+    const sig = dch>=0.1?-1:dch<=-0.1?1:0;
+    set('usdt', d.toFixed(2)+'%', sig,
+      sig<0?'코인 팔고 테더로 대피 중 → 악재':sig>0?'테더가 코인으로 들어가는 중 → 호재':'큰 변화 없음',
+      `24h ${dch>0?'+':''}${dch.toFixed(2)}%p (추정) · 전체 시총 ${pct(tot)}`);
+  }catch(e){ $('n-usdt').textContent='불러오기 실패(무료 API 한도), 1분 뒤 재시도'; }
+}
+async function fng(){
+  try{
+    const v=+(await J('https://api.alternative.me/fng/?limit=1')).data[0].value;
+    const sig = v<=20?1:v>=80?-1:0;
+    set('fng', String(v), sig==0?0:'w',
+      v<=20?'극단적 공포 → 숏 쏠림, 숏스퀴즈 반등이 잦은 구간':v>=80?'극단적 탐욕 → 롱 청산 위험 구간':'중간 → 배경 정보',
+      v<=25?'극단적 공포':v<=45?'공포':v<=55?'중립':v<=75?'탐욕':'극단적 탐욕');
+    S.sig.fng=0;
+  }catch(e){}
+}
+/* 일정: 시각은 한국 시간 기준. 지나간 일정은 숨김. 새 일정은 여기에 추가 */
+const EV = [
+  ['美 PCE 물가', '2026-12-23T22:30:00+09:00'],
+  ['美 FOMC 금리 결정', '2027-01-28T04:00:00+09:00'],
+];
+function ev(){
+  const now=Date.now(), up=EV.map(([n,t])=>[n,new Date(t).getTime()]).filter(x=>x[1]>now-3600000).sort((a,b)=>a[1]-b[1]);
+  if (!up.length){ set('ev','—',0,'예정된 일정 없음'); return; }
+  const [n,t]=up[0], ms=t-now, hh=Math.floor(Math.abs(ms)/3600000), dd=Math.floor(hh/24);
+  const left = ms<0?'방금 발표':dd>=1?`${dd}일 ${hh%24}시간 후`:`${hh}시간 ${Math.floor(Math.abs(ms)%3600000/60000)}분 후`;
+  const near = ms<24*3600000;
+  set('ev', n, near?'w':0, near?'24시간 안에 발표 → 발표 직후 변동성 급증, 청산 연쇄 잘 나는 구간':'아직 여유 있음', left+(up[1]?` · 다음: ${up[1][0]}`:''));
+}
+
+/* 종합 압력 */
+function gauge(){
+  let s=0,w=0; for (const k of K){ if(!k.w) continue; w+=k.w; s+=(S.sig[k.id]||0)*k.w; }
+  const v = w? s/w : 0;
+  $('pin').style.left = (50+v*50)+'%';
+  const g=$('glab'); g.textContent = v>=0.2?'상승 우세':v<=-0.2?'하락 우세':'중립';
+  g.style.color = v>=0.2?'var(--up)':v<=-0.2?'var(--dn)':'var(--mut)';
+  const age = (Date.now()-last)/1000, dot=$('dot');
+  dot.className = 'dot '+(last&&age<5?'on':'off');
+  $('upd').textContent = last? (age<5?'실시간 연결됨':'연결 끊김, 재연결 중…') : '연결 중…';
+}
+
+oi(); ls(); glob(); fng(); ev();
+setInterval(()=>{cvd(); liq(); gauge();},1000);
+setInterval(oi,10000); setInterval(ls,60000); setInterval(glob,60000); setInterval(ev,30000); setInterval(fng,3600000);
+
+/* TradingView 매크로 위젯 (무료, 지연될 수 있음) */
+const tv=document.createElement('script');
+tv.src='https://s3.tradingview.com/external-embedding/embed-widget-tickers.js'; tv.async=true;
+tv.text=JSON.stringify({symbols:[{proName:'CME_MINI:NQ1!',title:'나스닥 선물'},{proName:'TVC:DXY',title:'달러'},{proName:'TVC:VIX',title:'VIX'}],colorTheme:'dark',isTransparent:true,showSymbolLogo:false,locale:'kr'});
+const box=document.createElement('div'); box.className='tradingview-widget-container';
+const inner=document.createElement('div'); inner.className='tradingview-widget-container__widget';
+box.appendChild(inner); box.appendChild(tv); $('tv').appendChild(box);
+}
+</script>
+</body>
+</html>
