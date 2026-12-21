@@ -38,7 +38,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Geist,-apple-s
   <div class="verdict"><span class="vbig" id="vbig">신호 모으는 중</span><span class="vsc num" id="vsc"></span></div>
   <div class="bar"><span class="pin" id="pin"></span></div>
   <div class="ends"><span>숏 쪽</span><span>중립</span><span>롱 쪽</span></div>
-  <div class="sub">판정 신뢰도: 참고용 (가중치 미검증)</div>
+  <div class="sub">최근 15분 흐름 + 1시간 ETH/BTC 기준 · 1분 평활 · 45초 이상 이어져야 바뀜 · 예측 아님</div>
   <div class="sum" id="sum">거래소 데이터를 받는 중입니다…</div>
   <div class="row1">
     <span class="px num" id="px">—</span>
@@ -90,7 +90,7 @@ details[open] summary::before{content:"접기 ▴"}
 
   <div id="list2"></div>
 
-  <p class="foot">데이터: Binance 선물·현물 공개 API, Coinbase, CoinGecko, alternative.me, TradingView 위젯(매크로는 지연될 수 있음). 맨 위 롱/숏 판정은 1~8번 신호를 가중 합산한 값입니다(청산·체결 3, 코인베이스 2, 나머지 1). 가중치는 제가 정한 것으로 과거 데이터로 수익성을 검증한 값이 아닙니다. 영향 시간대는 최근 31일 ETH 선물 데이터와 연구로 확인된 지표에만 표시했습니다. 신호 기준값은 경험적 기준이며 참고용입니다. 투자 조언이 아닙니다. 바이낸스 청산 스트림은 1초에 한 건만 보내 실제 청산액보다 적게 잡힙니다. 청산·체결 누적은 페이지를 연 시점부터 계산합니다.</p>
+  <p class="foot">데이터: Binance 선물·현물 공개 API, Coinbase, CoinGecko, alternative.me, TradingView 위젯(매크로는 지연될 수 있음). 맨 위 롱/숏 판정은 신호를 −1~+1 연속값으로 바꿔 가중 합산하고(ETH/BTC 1시간 2, 15분 체결·청산 1.5, 펀딩 1, 코인베이스·롱숏·USDT 0.5, OI 제외) 1분 평활한 값입니다. 판정 단계는 경계에서 여유를 두고 새 단계가 45초 이상 이어질 때만 바뀝니다. 가중치는 제가 정한 것으로 과거 데이터로 수익성을 검증한 값이 아닙니다. 영향 시간대는 최근 31일 ETH 선물 데이터와 연구로 확인된 지표에만 표시했습니다. 신호 기준값은 경험적 기준이며 참고용입니다. 투자 조언이 아닙니다. 바이낸스 청산 스트림은 1초에 한 건만 보내 실제 청산액보다 적게 잡힙니다. 청산·체결 누적은 페이지를 연 시점부터 계산합니다.</p>
 </main>
 
 <script>
@@ -128,7 +128,7 @@ ${k.hz?`<div class="meta">영향 시간대 <b>${k.hz}</b> · 실데이터 검증
 $('list').innerHTML = K.slice(0,9).map((k,i)=>card(k,i+1)).join('');
 $('list2').innerHTML = card(K[9],11);
 
-const S = {sig:{}, raw:{}};
+const S = {sig:{}, raw:{}, cv:{}};
 const fmt = (n,d=2)=> n==null||isNaN(n)?'—':n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
 const usd = n => { const a=Math.abs(n); const s=n<0?'−':''; return a>=1e9?s+'$'+(a/1e9).toFixed(2)+'B':a>=1e6?s+'$'+(a/1e6).toFixed(2)+'M':a>=1e3?s+'$'+(a/1e3).toFixed(0)+'K':s+'$'+a.toFixed(0); };
 const pct = (n,d=2)=> n==null||isNaN(n)?'—':(n>0?'+':n<0?'−':'')+Math.abs(n).toFixed(d)+'%';
@@ -144,12 +144,14 @@ function set(id, val, sig, now, extra){
 /* --- 체결/청산 누적 버퍼 (초 단위 버킷) --- */
 const T = new Map(); const L = [];
 function trim(){
-  const cut = Date.now()-300000;
-  for (const k of T.keys()) if (k<cut) T.delete(k); else break;
+  const cut = Date.now()-900000;
+  for (const k of [...T.keys()]) if (k<cut) T.delete(k);
   while (L.length && L[0].t<cut) L.shift();
 }
 function cvd(){
-  trim(); let b=0,s=0; for (const v of T.values()){b+=v[0];s+=v[1];}
+  trim(); const c5=Date.now()-300000; let b=0,s=0,b15=0,s15=0;
+  for (const [k,v] of T){ b15+=v[0]; s15+=v[1]; if(k>=c5){b+=v[0];s+=v[1];} }
+  if (b15+s15>0) S.cv.cvd=Math.tanh(((b15-s15)/(b15+s15))/0.15);
   if (b+s===0) return;
   const r=b/(b+s), net=b-s;
   const sig = r>0.55?1:r<0.45?-1:0;
@@ -158,7 +160,9 @@ function cvd(){
     `매수 비중 ${(r*100).toFixed(0)}%`);
 }
 function liq(){
-  trim(); let lg=0,sh=0; for (const x of L){ if (x.long) lg+=x.usd; else sh+=x.usd; }
+  trim(); const c5=Date.now()-300000; let lg=0,sh=0,lg15=0,sh15=0;
+  for (const x of L){ if (x.long) lg15+=x.usd; else sh15+=x.usd; if (x.t>=c5){ if (x.long) lg+=x.usd; else sh+=x.usd; } }
+  S.cv.liq = (lg15+sh15)>0 ? (sh15-lg15)/(sh15+lg15)*Math.min(1,(lg15+sh15)/1e6) : 0;
   let sig=0, now='청산 조용함 → 연쇄 위험 낮음';
   if (lg+sh>=200000){
     if (sh>2*lg && sh>=500000){sig=1; now='숏 강제청산 우세 → 강제 매수로 상승 가속(숏스퀴즈)';}
@@ -189,6 +193,7 @@ ws(F.replace('https://fapi','wss://fstream')+'/market/stream?streams=ethusdt@mar
     const r=+d.r*100, nx=Math.max(0,d.T-Date.now());
     const h=Math.floor(nx/3600000), mi=Math.floor(nx%3600000/60000);
     const sig = r>=0.03?-1:r<=-0.01?1:0;
+    S.cv.fund = r>=0.01? -Math.tanh((r-0.01)/0.02) : r<0? Math.tanh(-r/0.01) : 0;
     set('fund', pct(r,4), sig,
       sig<0?'롱 과열 → 조금만 빠져도 롱 청산 연쇄 위험':sig>0?'숏 과열 → 조금만 올라도 숏스퀴즈 위험':'정상 범위 → 쏠림 없음',
       `다음 정산 ${h}시간 ${mi}분 후`);
@@ -213,7 +218,7 @@ ws('wss://ws-feed.exchange.coinbase.com', m=>{
 }, s=>s.send(JSON.stringify({type:'subscribe',product_ids:['ETH-USD','USDT-USD'],channels:['ticker']})));
 function ebv(){
   if (!S.ebc||!S.eb0) return;
-  const ch=(S.ebc/S.eb0-1)*100, sig=ch>=0.3?1:ch<=-0.3?-1:0;
+  const ch=(S.ebc/S.eb0-1)*100, sig=ch>=0.3?1:ch<=-0.3?-1:0; S.cv.eb=Math.tanh(ch/0.4);
   set('eb', S.ebc.toFixed(5), sig,
     sig>0?'지난 1시간 ETH가 BTC보다 강함 → 다음 5~15분도 ETH 쪽이 조금 유리':sig<0?'지난 1시간 ETH가 BTC보다 약함 → 다음 5~15분도 ETH 쪽이 조금 불리':'BTC와 비슷하게 움직이는 중',
     pct(ch)+' 1h · '+pct(S.eb24,1)+' 24h'+(S.btcD?` · BTC.D ${S.btcD.toFixed(1)}%`:''));
@@ -223,7 +228,7 @@ async function eb1h(){
 }
 function prem(){
   if (!S.cb||!S.spot) return;
-  const p=(S.cb/(S.spot*(S.usdt||1))-1)*100, sig=p>=0.05?1:p<=-0.05?-1:0;
+  const p=(S.cb/(S.spot*(S.usdt||1))-1)*100, sig=p>=0.05?1:p<=-0.05?-1:0; S.cv.cbp=Math.tanh(p/0.1);
   set('cbp', pct(p,3), sig,
     sig>0?'미국 현물 매수세 강함(기관·ETF 쪽) → 호재':sig<0?'미국 쪽 매도 우위 → 악재':'미국·해외 수급 비슷',
     `코인베이스 $${fmt(S.cb)} · 바이낸스 ${fmt(S.spot)} USDT`);
@@ -256,7 +261,7 @@ async function ls(){
       J(F+'/futures/data/topLongShortPositionRatio?symbol=ETHUSDT&period=5m&limit=1'),
       J(F+'/futures/data/globalLongShortAccountRatio?symbol=ETHUSDT&period=5m&limit=1')]);
     const r=+t[0].longShortRatio, gr=+g[0].longShortRatio;
-    const sig = r>=2?-1:r<=0.8?1:0;
+    const sig = r>=2?-1:r<=0.8?1:0; S.cv.ls=-Math.tanh(Math.log(r)/Math.log(3));
     set('ls', r.toFixed(2), sig,
       sig<0?'상위 계정이 롱에 쏠림 → 반대로 털릴 위험':sig>0?'상위 계정이 숏에 쏠림 → 숏스퀴즈 가능':'쏠림 크지 않음',
       `롱 ${(r/(1+r)*100).toFixed(0)}% · 전체 계정 ${gr.toFixed(2)}`);
@@ -268,7 +273,7 @@ async function glob(){
     const d=g.market_cap_percentage.usdt, tot=g.market_cap_change_percentage_24h_usd;
     S.btcD=g.market_cap_percentage.btc;
     const dch = d*(1/(1+tot/100)-1);
-    const sig = dch>=0.1?-1:dch<=-0.1?1:0;
+    const sig = dch>=0.1?-1:dch<=-0.1?1:0; S.cv.usdt=-Math.tanh(dch/0.2);
     set('usdt', d.toFixed(2)+'%', sig,
       sig<0?'코인 팔고 테더로 대피 중 → 악재':sig>0?'테더가 코인으로 들어가는 중 → 호재':'큰 변화 없음',
       `24h ${dch>0?'+':''}${dch.toFixed(2)}%p (추정) · 전체 시총 ${pct(tot)}`);
@@ -298,40 +303,69 @@ function ev(){
   set('ev', n, near?'w':0, near?'24시간 안에 발표 → 발표 직후 변동성 급증, 청산 연쇄 잘 나는 구간':'아직 여유 있음', left+(up[1]?` · 다음: ${up[1][0]}`:''));
 }
 
-/* 종합: 롱/숏 판정 + 한 줄 요약 */
-const TAG={liq:{1:'숏 청산 연쇄',[-1]:'롱 청산 연쇄'},cvd:{1:'시장가 매수 우위',[-1]:'시장가 매도 우위'},
- oi:{1:'신규 롱 유입',[-1]:'신규 숏 유입',w:'가격 정체 중 레버리지 누적'},fund:{1:'숏 과열(숏스퀴즈 위험)',[-1]:'롱 과열(롱 청산 위험)'},
- ls:{1:'상위 계정 숏 쏠림',[-1]:'상위 계정 롱 쏠림'},cbp:{1:'미국 현물 매수세',[-1]:'미국 현물 매도세'},
- eb:{1:'1시간 ETH가 BTC보다 강함',[-1]:'1시간 ETH가 BTC보다 약함'},usdt:{1:'테더가 코인으로 유입',[-1]:'테더로 대피'},ev:{w:'지표 발표 24시간 이내'}};
+/* 종합: 롱/숏 판정 + 한 줄 요약
+   - 각 신호를 −1~+1 연속값으로 바꾸고, 1분 지수평활(EMA)로 1초 단위 잡음을 걸러냄
+   - 시장가 체결·청산은 최근 15분 누적 기준 (카드는 5분)
+   - 가중치: 실데이터에서 5~15분 방향성이 확인된 ETH/BTC 1시간 2, 체결 1.5, 청산 1.5, 펀딩 1, 나머지 0.5 (OI는 방향 근거 없어 제외)
+   - 판정 단계는 경계에서 ±0.05 여유(히스테리시스)를 두고, 새 단계가 45초 이상 유지돼야 바뀜 */
+const WV={eb:2,cvd:1.5,liq:1.5,fund:1,cbp:0.5,ls:0.5,usdt:0.5};
+const TAG={liq:['숏 청산 우세','롱 청산 우세'],cvd:['15분 시장가 매수 우위','15분 시장가 매도 우위'],
+ fund:['숏 과열(숏스퀴즈 쪽)','롱 과열(롱 청산 위험)'],ls:['상위 계정 숏 쏠림','상위 계정 롱 쏠림'],
+ cbp:['미국 현물 매수세','미국 현물 매도세'],eb:['1시간 ETH가 BTC보다 강함','1시간 ETH가 BTC보다 약함'],usdt:['테더가 코인으로 유입','테더로 대피']};
+const WARN={oi:'가격 정체 중 레버리지 누적',ev:'지표 발표 24시간 이내',fng:null};
+const CE={}; let lastG=0, LV=null, cand=null, candT=0, lvT=0;
+const LAB={2:'롱 우세',1:'약한 롱 우세',0:'중립 · 관망','-1':'약한 숏 우세','-2':'숏 우세'};
+const lvl=v=>v>=0.4?2:v>=0.2?1:v>-0.2?0:v>-0.4?-1:-2;
 function gauge(){
-  let s=0,w=0,n=0; const up=[],dn=[],warn=[];
-  for (const k of K){
-    const r=S.raw[k.id]; if (r===undefined) continue;
-    if (r==='w'){ if(TAG[k.id]?.w) warn.push(TAG[k.id].w); continue; }
-    if (!k.w) continue;
-    n++; w+=k.w; s+=r*k.w;
-    if (r>0) up.push([k.w,TAG[k.id][1]]); if (r<0) dn.push([k.w,TAG[k.id][-1]]);
+  const now=Date.now(), dt=lastG?(now-lastG)/1000:1; lastG=now;
+  const a=1-Math.exp(-dt/60);
+  let s=0,tw=0,n=0; const parts=[];
+  for (const id in WV){
+    tw+=WV[id]; const x=S.cv[id]; if (x===undefined||isNaN(x)) continue;
+    n++; CE[id] = CE[id]===undefined? x : CE[id]+(x-CE[id])*a;
+    s+=WV[id]*CE[id]; parts.push([WV[id]*CE[id], id]);
   }
-  const tw=K.reduce((a,k)=>a+(k.w||0),0), v = tw? s/tw : 0;
-  $('pin').style.left = (50+v*50)+'%';
-  const big=$('vbig'), lab = v>=0.35?'롱 우세':v>=0.15?'약한 롱 우세':v<=-0.35?'숏 우세':v<=-0.15?'약한 숏 우세':'중립 · 관망';
-  big.textContent = n? lab : '신호 모으는 중';
-  big.style.color = v>=0.15?'var(--up)':v<=-0.15?'var(--dn)':'var(--ink)';
-  $('vsc').textContent = n? `점수 ${v>0?'+':''}${Math.round(v*100)} · 신호 ${n}/8개` : '';
-  const pick=a=>a.sort((x,y)=>y[0]-x[0]).slice(0,2).map(x=>x[1]).join(', ');
+  const v = tw? s/tw : 0;
+  const warm = now-T0 < 300000 && !S.cvPrefilled;
+  $('pin').style.left = (50+Math.max(-1,Math.min(1,v))*50)+'%';
+  if (n){
+    if (LV===null){ LV=lvl(v); lvT=now; }
+    const up=lvl(v-0.05), dn=lvl(v+0.05);
+    const c = up>LV? up : dn<LV? dn : LV;
+    if (c!==LV){ if (cand!==c){ cand=c; candT=now; } else if (now-candT>=45000){ LV=c; lvT=now; cand=null; } }
+    else cand=null;
+  }
+  const big=$('vbig');
+  big.textContent = !n? '신호 모으는 중' : LAB[LV];
+  big.style.color = LV>0?'var(--up)':LV<0?'var(--dn)':'var(--ink)';
+  const hold=Math.floor((now-lvT)/60000);
+  $('vsc').textContent = n? `점수 ${v>0?'+':''}${Math.round(v*100)} · ${hold<1?'방금 바뀜':hold+'분째 유지'}${cand!==null?' · 변경 대기':''}` : '';
+  const pos=parts.filter(x=>x[0]>0.05).sort((x,y)=>y[0]-x[0]).slice(0,2).map(x=>TAG[x[1]][0]);
+  const neg=parts.filter(x=>x[0]<-0.05).sort((x,y)=>x[0]-y[0]).slice(0,2).map(x=>TAG[x[1]][1]);
   let line;
   if (!n) line='거래소 데이터를 받는 중입니다…';
-  else if (v>=0.15) line=`${pick(up)} → 상승 쪽 힘이 큼`+(dn.length?`. 반대 신호: ${pick(dn)}`:'');
-  else if (v<=-0.15) line=`${pick(dn)} → 하락 쪽 힘이 큼`+(up.length?`. 반대 신호: ${pick(up)}`:'');
-  else line = (up.length||dn.length)?`상승(${pick(up)||'없음'})과 하락(${pick(dn)||'없음'}) 신호가 맞서 방향성 약함`:'뚜렷한 신호 없음 → 방향성 약함';
+  else if (LV>0) line=`${pos.join(', ')||'상승 쪽 신호'} → 상승 쪽 흐름`+(neg.length?`. 반대: ${neg.join(', ')}`:'');
+  else if (LV<0) line=`${neg.join(', ')||'하락 쪽 신호'} → 하락 쪽 흐름`+(pos.length?`. 반대: ${pos.join(', ')}`:'');
+  else line=(pos.length||neg.length)?`상승(${pos.join(', ')||'없음'})과 하락(${neg.join(', ')||'없음'})이 맞서 방향성 약함`:'뚜렷한 신호 없음 → 방향성 약함';
+  const warn=Object.keys(WARN).filter(id=>S.raw[id]==='w'&&WARN[id]).map(id=>WARN[id]);
   if (warn.length) line+=` · 주의: ${warn.join(', ')}`;
-  if (n && (Date.now()-T0)<300000) line+=' · 체결·청산은 열고 5분간 쌓는 중';
+  if (warm) line+=' · 체결 데이터 쌓는 중';
   $('sum').textContent=line;
-  const age = (Date.now()-last)/1000, dot=$('dot');
+  const age = (now-last)/1000, dot=$('dot');
   dot.className = 'dot '+(last&&age<5?'on':'off');
   $('upd').textContent = last? (age<5?'실시간 연결됨':'연결 끊김, 재연결 중…') : '연결 중…';
 }
 const T0=Date.now();
+/* 열자마자 최근 15분 체결을 1분봉 테이커 매수량으로 채움 */
+async function prefill(){
+  try{
+    const k=await J(F+'/fapi/v1/klines?symbol=ETHUSDT&interval=1m&limit=16');
+    const cut=Date.now()-900000;
+    for (const r of k.slice(0,-1)){ const t=+r[0]; if (t<cut) continue; const q=+r[7], tb=+r[10]; const v=T.get(t)||[0,0]; v[0]+=tb; v[1]+=q-tb; T.set(t,v); }
+    S.cvPrefilled=true; cvd();
+  }catch(e){}
+}
+prefill();
 
 oi(); ls(); glob(); fng(); ev(); eb1h();
 setInterval(()=>{cvd(); liq(); gauge();},1000);
