@@ -278,7 +278,7 @@ details[open] summary::before{content:"접기 ▴"}
     <div class="meta"><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--ink)">Google AI Studio에서 무료 키 만들기</a>. 결제 수단을 연결하지 않은 프로젝트의 키를 쓰세요. 키는 이 브라우저에만 저장되고 구글로만 보냅니다. 무료 등급에서는 보낸 내용(거래 기록과 올린 사진 포함)을 구글이 서비스 개선에 쓸 수 있습니다.</div>
     <div class="jrow"><button type="button" class="jb" id="j-ksave">키 저장</button><button type="button" class="jb tx" id="j-kdel">키 지우기</button></div>
     <div class="meta" style="margin-top:14px">일지는 이 브라우저에만 저장됩니다. 올린 사진은 읽고 나서 저장하지 않습니다. 폰과 PC는 따로 쌓이고, 방문 기록을 지우면 사라집니다.</div>
-    <div class="jrow"><button type="button" class="jb" id="j-exp">백업 파일 저장</button><button type="button" class="jb" id="j-impb">백업 불러오기</button><input type="file" id="j-imp" accept=".json,application/json" hidden></div>
+    <div class="jrow"><button type="button" class="jb" id="j-exp">백업 파일 저장</button><button type="button" class="jb" id="j-impb">백업 불러오기</button><input type="file" id="j-imp" accept=".json,application/json,text/plain,application/octet-stream" hidden></div>
   </details></div>
   <p class="foot">하루는 오전 6시에 바뀝니다(새벽 거래는 전날로 셈). 수익률(%)은 레버리지와 수수료를 넣지 않은 가격 변화율입니다. 바이낸스에서 가져온 거래의 순손익은 시장가 수수료 왕복 0.1%로 추정해 뺀 값이고(실제 비용이 들어 있는 기록은 그 값) 펀딩비는 빠져 있습니다. 바이낸스 PDF에는 배수가 없어 내가 쓰는 배수로 추정합니다. PDF는 이 기기 안에서만 읽고 어디에도 보내지 않습니다. AI 의견은 차트와 이 대시보드 지표만 보고 하는 말이며 뉴스는 모릅니다. 틀릴 수 있고 투자 조언이 아닙니다.</p>
 </main>
@@ -826,8 +826,8 @@ async function fx(){ if(document.hidden||Date.now()-FXt<25000) return; FXt=Date.
   catch(e){ try{ const v=+(await J('https://api.coingecko.com/api/v3/simple/price?ids=tether&vs_currencies=krw')).tether.krw; if(v>0){ FX=v; FXs='코인게코'; } }catch(_){} }
   drawTop(); $('m-fx').textContent=FX?`1 USDT = ${fmt(FX,0)}원 (${FXs} 시세). `:''; }
 const won=v=>{ const w=v*FX, a=Math.abs(w), g=w<0?'−':w>0?'+':''; return a>=1e8?`${g}${(a/1e8).toFixed(2)}억원`:a>=1e4?`${g}${fmt(a/1e4,a<1e5?1:0)}만원`:`${g}${fmt(a,0)}원`; };
-function drawTop(){ const e=$('top-loss'), v=total(); e.hidden=v==null; if(v==null) return; const w=wallet(), u=D.trades.filter(t=>!t.exit&&t.qty&&price(t.sym)).reduce((a,t)=>a+dir(t)*(price(t.sym)-t.entry)*t.qty,0), has=D.trades.some(t=>!t.exit&&t.qty&&price(t.sym));
-  const h=`<span>누적</span><b class="${col(v)}">${sg(v)} USDT</b>${FX?`<span class="kw ${col(v)}">${won(v)}</span>`:''}${has?`<span>진행 <b class="${col(u)}">${sg(u)}</b></span>`:''}${w!=null?`<span class="wl">지갑 ${fmt(w,0)}</span>`:''}`; if(e._h!==h) e.innerHTML=e._h=h; }
+function drawTop(){ const e=$('top-loss'), v=total(); e.hidden=v==null; if(v==null) return; const part=!D.cfg.base; const w=wallet(), u=D.trades.filter(t=>!t.exit&&t.qty&&price(t.sym)).reduce((a,t)=>a+dir(t)*(price(t.sym)-t.entry)*t.qty,0), has=D.trades.some(t=>!t.exit&&t.qty&&price(t.sym));
+  const h=`<span>${part?'기록된 거래만':'누적'}</span><b class="${col(v)}">${sg(v)} USDT</b>${FX?`<span class="kw ${col(v)}">${won(v)}</span>`:''}${has?`<span>진행 <b class="${col(u)}">${sg(u)}</b></span>`:''}${w!=null?`<span class="wl">지갑 ${fmt(w,0)}</span>`:''}`; if(e._h!==h) e.innerHTML=e._h=h; }
 function drawCount(){ const c=today().length;
   $('j-n').textContent=c; $('j-dots').innerHTML=Array.from({length:Math.max(LIM,Math.min(c,10))},(_,i)=>`<i class="${i<c?(i>=LIM?'ov':'on'):''}"></i>`).join(''); tick(); drawTop(); drawRules(); }
 /* 내 룰 7개 + 약속 + 4주 진행 */
@@ -1116,7 +1116,7 @@ setInterval(()=>{ if(!document.hidden) drawTop(); },1000);
 fx(); setInterval(fx,30000); document.addEventListener('visibilitychange',fx);
 
 /* 새 버전 확인: 폰이 예전 화면을 붙잡고 있으면 최신으로 바꿈 */
-const VER='2612250201'; let verT=0;
+const VER='2612250213'; let verT=0;
 async function fresh(first){ if(Date.now()-verT<60000||!/^http/.test(location.protocol)) return; verT=Date.now();
   try{ const h=await (await fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'})).text(), v=/const VER='(\d+)'/.exec(h)?.[1]; if(!v||+v<=+VER) return;
     /* 주소는 그대로 두고 저장된 예전 화면만 새로 받아 다시 엶 */
@@ -1131,12 +1131,16 @@ function drawAll(){ drawMoney(); drawCount(); drawOpen(); drawList(); drawStat()
 function tab(j){ document.body.classList.toggle('jm',j); $('jr').hidden=!j; $('sigs').hidden=j; $('tb-s').setAttribute('aria-selected',!j); $('tb-j').setAttribute('aria-selected',j); scrollTo(0,0); if(j){ boot(); if($('j-view').hidden) judge(false); chart(dr().sym||'ETH').then(()=>{coach();live();}).catch(()=>{}); live(); } }
 $('tb-s').onclick=()=>{ history.replaceState(null,'',location.pathname+location.search); tab(false); };
 $('tb-j').onclick=()=>{ history.replaceState(null,'','#journal'); tab(true); };
-addEventListener('hashchange',()=>tab(location.hash==='#journal'));
+/* 기준 금액 링크: #set=누적손익,지갑,기준시각(ms). # 뒤는 서버로 전송되지 않음 */
+function preset(){ const m=/^#set=(-?\d+(?:\.\d+)?),(\d+(?:\.\d+)?),(\d{13})$/.exec(location.hash); if(!m) return; history.replaceState(null,'','#journal'); const at=+m[3]; if(at>Date.now()) return;
+  if(!confirm(`누적 손익을 ${sg(+m[1])} USDT(${kst(at,{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})} 기준)로 맞출까요?\n그 뒤에 끝낸 거래는 자동으로 더해집니다.`)) return;
+  D.cfg.base={amt:+m[1],at}; if(!D.cfg.wal||D.cfg.wal.at<at) D.cfg.wal={amt:+m[2],at}; D.cfg.start=D.cfg.start||at; if(save()) toast(`맞췄습니다. 누적 ${sg(total())} USDT`); drawAll(); }
+addEventListener('hashchange',()=>{ preset(); tab(location.hash==='#journal'); });
 addEventListener('storage',e=>{ if(e.key===KEY){ load(); drawViews(); fillForm(); drawAll(); } if(e.key===AK) drawKey(); });
 let curDay=dk(Date.now());
 setInterval(()=>{ if($('jr').hidden) return; live(); tick(); if(dk(Date.now())!==curDay){ curDay=dk(Date.now()); drawViews(); drawCount(); } },1000);
 setInterval(()=>{ if(!$('jr').hidden&&!document.hidden) chart(dr().sym||'ETH').then(coach).catch(()=>{}); },60000);
-fillForm(); drawViews(); drawAll(); drawKey(); tab(location.hash==='#journal');
+fillForm(); drawViews(); drawAll(); drawKey(); preset(); tab(location.hash==='#journal');
 }
 }
 </script>
