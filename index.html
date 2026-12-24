@@ -75,10 +75,15 @@ details[open] summary::before{content:"접기 ▴"}
 .foot{color:var(--mut);font-size:12px;margin:20px 4px 0}
 .foot a{color:var(--mut)}
 .tv{margin-top:8px;min-height:60px}
-.lv{display:grid;grid-template-columns:auto 1fr auto auto;gap:6px 12px;margin-top:8px;font-size:14px;align-items:baseline}
-.lv b{font-size:16px}.lv .r{text-align:right}.lv .now2{color:var(--acc)}
+.tb{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}
+.tb th{font-size:12px;font-weight:500;color:var(--mut);text-align:right;padding:4px 6px;border-bottom:1px solid var(--line)}
+.tb td{text-align:right;padding:7px 6px;border-bottom:1px solid var(--line)}
+.tb tr:last-child td{border-bottom:0}
+.tb th:first-child,.tb td:first-child{text-align:left}
+.tb td b{font-size:16px}.tb .now2 td{color:var(--acc);background:rgba(255,79,0,.1)}
 .t-up{color:var(--up)}.t-dn{color:var(--dn)}.t-mut{color:var(--mut)}
 .gx{display:grid;grid-template-columns:52px 1fr 64px;gap:8px;align-items:center;font-size:12px;padding:3px 4px;border-radius:6px}
+.gx.hd{color:var(--mut);border-bottom:1px solid var(--line);border-radius:0;margin-bottom:4px}
 .gx.at{background:rgba(255,79,0,.14)}
 .gb{position:relative;height:10px}.gb i{position:absolute;top:0;height:10px;border-radius:2px}
 .gb::before{content:"";position:absolute;left:50%;top:-2px;width:1px;height:14px;background:var(--line)}
@@ -96,7 +101,7 @@ details[open] summary::before{content:"접기 ▴"}
   <div class="grp">옵션으로 본 이번 주 범위 · 롱/숏 판정에는 넣지 않음</div>
   <div class="it" id="opt-lv">
     <div class="h"><span class="nm">옵션 지지 · 저항 (GEX)</span><span class="fq">5분</span></div>
-    <div class="lv num" id="lv"><span class="t-mut">데이터 받는 중…</span></div>
+    <div class="num" id="lv"><span class="t-mut">데이터 받는 중…</span></div>
     <div class="now" id="lv-n"></div>
     <div class="meta" id="lv-t"></div>
     <details><summary></summary><p class="why">Deribit ETH 옵션의 모든 만기를 합쳐, 행사가마다 딜러가 헤지해야 하는 금액(GEX)을 계산합니다. 양수가 큰 행사가는 딜러가 오르면 팔고 내리면 사게 되어 가격이 그 근처에서 눌리기 쉽습니다. 현재가 위에서 가장 큰 곳이 R1, 두 번째가 R2, 아래쪽은 S1·S2입니다. <b>가까운 순서가 아니라 GEX가 큰 순서</b>이고, 현재가에서 0.3% 안쪽은 뺍니다.</p><p class="why"><b>한계</b> 콜은 +, 풋은 −로 두는 건 업계에서 흔히 쓰는 가정이고 실제 딜러 포지션은 공개되지 않습니다. 지금 옵션 기준의 선이라 과거 차트에 겹쳐 보면 잘 맞아 보이기 쉽습니다. 반전 예측력은 검증하지 못했으니, 차트 지지·저항과 겹칠 때만 참고하세요.</p></details>
@@ -111,7 +116,7 @@ details[open] summary::before{content:"접기 ▴"}
   <div class="it" id="opt-sg">
     <div class="h"><span class="nm">주간 시그마 밴드</span><span class="fq">주 1회</span></div>
     <div class="v"><span class="val num" id="sg-v">—</span><span class="x num" id="sg-x"></span></div>
-    <div class="lv num" id="sg"></div>
+    <div class="num" id="sg"></div>
     <div class="now" id="sg-n">데이터 받는 중…</div>
     <div class="meta" id="sg-t"></div>
     <details><summary></summary><p class="why">지난주 마지막 미국장 마감 때의 ETH 가격을 기준가로 고정하고, 그 시각의 ETH 내재변동성 지수(Deribit DVOL)로 일주일 예상 변동폭을 구합니다. 폭 = DVOL × √(7/365). 정규분포라면 약 68%가 ±1σ 안에서 끝난다는 뜻이고, <b>지지·저항이나 방향 신호가 아닙니다.</b></p><p class="why">SigmaRange는 ETHA 주간 옵션으로 폭을 구해 숫자가 다릅니다. DVOL은 30일 기준이라 보통 이쪽이 더 넓게 나옵니다.</p></details>
@@ -417,6 +422,7 @@ setInterval(oi,10000); setInterval(eb1h,10000); setInterval(ls,60000); setInterv
 const DB='https://www.deribit.com/api/v2/public/';
 const MON={JAN:0,FEB:1,MAR:2,APR:3,MAY:4,JUN:5,JUL:6,AUG:7,SEP:8,OCT:9,NOV:10,DEC:11};
 const G={m:null,t:0,range:0.1,err:false};
+const tbl=(h,r)=>`<table class="tb"><thead><tr>${h.map(x=>`<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${r.map(c=>`<tr${c[0]==='현재'?' class="now2"':''}>${c.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 const spotNow=()=>S.mark||S.spot||G.idx;
 const kst=(t,o)=>new Date(t).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',...o});
 /* 행사가별 순 GEX = Σ(콜 감마×OI − 풋 감마×OI) × S² × 1% , 감마는 Black-76 */
@@ -454,9 +460,9 @@ function drawGex(){
   if (!G.m){ if(G.err) $('lv').innerHTML='<span class="t-mut">불러오기 실패, 5분 뒤 재시도</span>'; return; }
   const s=spotNow(), L=levels(G.m,s);
   const rows=Object.entries(L).filter(x=>x[1]).map(([n,[k,g]])=>[n,k,g]).concat([['현재',s,null]]).sort((a,b)=>b[1]-a[1]);
-  $('lv').innerHTML=rows.map(([n,k,g])=>g===null
-    ?`<span class="now2">현재</span><b class="now2">$${fmt(k,0)}</b><span></span><span></span>`
-    :`<span class="${n[0]==='R'?'t-dn':'t-up'}">${n}</span><b>$${fmt(k,0)}</b><span class="r t-mut">${pct((k/s-1)*100)}</span><span class="r">${usd(g)}</span>`).join('');
+  $('lv').innerHTML=tbl(['구분','가격','현재가 대비','GEX'],rows.map(([n,k,g])=>g===null
+    ?['현재',`<b>$${fmt(k,0)}</b>`,'','']
+    :[`<span class="${n[0]==='R'?'t-dn':'t-up'}">${n} ${n[0]==='R'?'저항':'지지'}</span>`,`<b>$${fmt(k,0)}</b>`,pct((k/s-1)*100),usd(g)]));
   const miss=['R1','S1'].filter(n=>!L[n]); 
   let t=miss.length?`${miss.map(n=>n==='R1'?'위쪽 저항':'아래쪽 지지').join(', ')}: 양수 GEX가 있는 행사가 없음. `:'';
   const big=[...G.ex].filter(([e])=>e>Date.now()&&e<Date.now()+72*3600000).sort((a,b)=>b[1]-a[1])[0];
@@ -466,7 +472,7 @@ function drawGex(){
   $('lv').style.opacity=$('gx').style.opacity=(G.err&&age>=10)?0.5:1;
   const v=[...G.m].filter(([k])=>Math.abs(k/s-1)<=G.range).sort((a,b)=>b[0]-a[0]); if(!v.length) return;
   const mx=Math.max(...v.map(x=>Math.abs(x[1])))||1, at=v.reduce((a,b)=>Math.abs(b[0]-s)<Math.abs(a[0]-s)?b:a)[0];
-  $('gx').innerHTML=v.map(([k,g])=>{ const w=Math.abs(g)/mx*50; return `<div class="gx${k===at?' at':''}"><span>$${fmt(k,0)}</span><span class="gb"><i style="width:${w}%;${g>=0?'left:50%;background:var(--up)':'right:50%;background:var(--dn)'}"></i></span><span class="r ${g>=0?'t-up':'t-dn'}" style="text-align:right">${usd(g)}</span></div>`; }).join('');
+  $('gx').innerHTML='<div class="gx hd"><span>행사가</span><span style="text-align:center">− 키움 | 누름 +</span><span style="text-align:right">순 GEX</span></div>'+v.map(([k,g])=>{ const w=Math.abs(g)/mx*50; return `<div class="gx${k===at?' at':''}"><span>$${fmt(k,0)}</span><span class="gb"><i style="width:${w}%;${g>=0?'left:50%;background:var(--up)':'right:50%;background:var(--dn)'}"></i></span><span class="r ${g>=0?'t-up':'t-dn'}" style="text-align:right">${usd(g)}</span></div>`; }).join('');
   const net=v.reduce((a,x)=>a+x[1],0);
   $('gx-n').textContent=`표시 범위 합계 ${usd(net)} → ${net>=0?'움직임을 누르는 쪽':'움직임을 키우는 쪽'}`;
 }
@@ -508,7 +514,7 @@ function drawBand(){
   const z=(s/B.p-1)/B.w;
   $('sg-v').textContent=`${z>=0?'+':'−'}${Math.abs(z).toFixed(2)}σ`; $('sg-x').textContent=`1σ ±${(B.w*100).toFixed(2)}% · 기준가 $${fmt(B.p,0)}`;
   const r=[1.5,1,0.5,0,-0.5,-1,-1.5].map(n=>[n===0?'기준가':(n>0?'+':'−')+Math.abs(n)+'σ',B.p*(1+n*B.w)]).concat([['현재',s]]).sort((a,b)=>b[1]-a[1]);
-  $('sg').innerHTML=r.map(([n,k])=>n==='현재'?`<span class="now2">현재</span><b class="now2">$${fmt(k,0)}</b><span></span><span></span>`:`<span class="t-mut">${n}</span><b>$${fmt(k,0)}</b><span></span><span class="r t-mut">${pct((k/s-1)*100)}</span>`).join('');
+  $('sg').innerHTML=tbl(['구간','가격','현재가 대비'],r.map(([n,k])=>[n,`<b>$${fmt(k,0)}</b>`,n==='현재'?'':pct((k/s-1)*100)]));
   const q=Math.abs(z);
   $('sg-n').textContent=q<1?'옵션 시장이 예상한 이번 주 범위 안':q<1.5?'예상 범위를 벗어남 → 이번 주 움직임이 평소보다 큼':'예상보다 훨씬 크게 움직임 → 되돌림을 보장하지는 않음';
   const o={month:'numeric',day:'numeric',hour:'numeric'};
