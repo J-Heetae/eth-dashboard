@@ -42,9 +42,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Geist,-apple-s
 .jm .bar,.jm .ends,.jm .sum,.jm .top>.sub{display:none}
 .jm .top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px;padding-top:4px}.jm .tabs,.jm .vst{grid-column:1/-1}.jm .tabs{margin:0 0 8px}.jm .verdict{margin:0;flex:1;gap:8px}.jm .vbig{font-size:16px}.jm .vsc{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
 .jm .row1{border:0;padding:0;flex-wrap:nowrap;gap:6px;align-items:center}.jm .px{font-size:18px}.jm .chg{font-size:12px;white-space:nowrap}.jm .dot{margin-left:2px}
-.vst{display:none}.jm .vst{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);margin-top:8px;margin-bottom:-8px}
-.vst>div{flex:1;font-size:12px;color:var(--mut);line-height:1.5}.jm .tabs button{min-height:40px}.vst.ex p{white-space:normal}.vst p{margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vst b{font-weight:700}.vst .pl{color:var(--ink)}
-.vst button{font:inherit;font-size:13px;min-height:36px;padding:0 4px 0 10px;border:0;background:none;color:var(--ink);cursor:pointer}
+.jm .tabs button{min-height:40px}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 </style>
 <header class="top">
@@ -60,7 +58,6 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Geist,-apple-s
     <span class="dot" id="dot" title="연결 상태"></span>
   </div>
   <div class="sub"><span>ETHUSDT 무기한 마크가격</span> · <span id="upd">연결 중…</span></div>
-  <div class="vst"><div id="j-vs"></div><button type="button" id="j-vset" aria-expanded="false" aria-controls="j-view">설정</button></div>
 </header>
 
 <style>
@@ -212,16 +209,25 @@ details[open] summary::before{content:"접기 ▴"}
 #jr .co{margin-top:6px;font-size:13px}#jr .co li{padding:2px 0 2px 16px}#jr .co li::before{left:2px;top:8px;width:6px;height:6px}
 #jr .aib{margin-top:6px;padding:7px 9px;font-size:13px;line-height:1.45}
 .cntc{display:flex;align-items:center;gap:8px}#jr .cntc .jt{flex:none}.cntc .now{margin:0;font-size:12px;color:var(--mut);line-height:1.35;flex:1}.cntc .cnt{gap:3px;flex:none}.cntc .cnt i{width:12px;height:7px}
-#jr .vw{display:flex;align-items:center;gap:6px;margin-top:6px}.vw .vl{width:50px;flex:none;font-size:12px}#jr .vw input{flex:1;width:0}
+#jr .vw{display:flex;align-items:center;gap:6px;margin-top:6px}.vw .vl{width:50px;flex:none;font-size:12px}#jr .vw{flex-wrap:wrap;margin-top:9px}#jr .vw input{flex:1 0 100%}
 #jr .nt{grid-template-columns:auto 1fr;margin-top:4px;gap:6px;font-size:11px}#jr .nt input{min-height:34px;font-size:14px;border-color:transparent}
 #jr .val{font-size:17px}#jr .jl summary{min-height:38px;font-size:13px}#jr .day{margin-top:8px}
 #jr .tb{font-size:13px}#jr .tb td{padding:5px 4px}
 #jr .fold>summary{min-height:36px;font-size:15px}
+#jr .vst{position:relative;padding:6px 10px}
+.vst p{margin:0;display:flex;gap:6px;font-size:12px;line-height:1.55}.vst p:first-child{padding-right:36px}
+.vst .k{flex:none;width:50px;color:var(--mut)}.vst p>b{flex:none;font-weight:700}.vst .x1{flex:1;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vst.ex .x1{white-space:normal}
+.vst .ev{margin-top:3px;padding-top:4px;border-top:1px solid var(--line)}.vst .ev .k{color:var(--acc);font-weight:700}.vst .ev .x1{white-space:normal}
+.vst button{font:inherit;font-size:12px;border:0;background:none;color:var(--ink);cursor:pointer;position:relative}.vst button::after{content:"";position:absolute;inset:-8px}
+#j-vset{position:absolute;right:8px;top:4px;padding:3px 4px}#j-vre{flex:none;color:var(--mut);padding:0 2px;align-self:flex-start}
+#jr .day{align-items:center;gap:8px;margin:12px 0 2px;padding:6px 9px;background:#33363c;border-radius:7px;font-size:12px;color:#c4c8cc}
+.day .d{font-size:15px;font-weight:700;color:#ff8a50;white-space:nowrap}.day .c{color:var(--ink);font-weight:700;white-space:nowrap}.day .p{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.day b{font-size:14px}
 </style>
 <main id="jr" hidden>
+  <div class="it vst"><div id="j-vs"></div><button type="button" id="j-vset" aria-expanded="false" aria-controls="j-view">설정</button></div>
   <div class="it" id="j-view" hidden><div class="h"><span class="jt">내 관점</span><button type="button" class="jb" id="j-vdone">완료</button></div>
     <div id="j-views"></div>
-    <div class="meta" style="margin-top:10px">적는 즉시 저장. 시장 전반·장기·중기·단기는 다음 날에도 그대로 이어지고, 오늘 계획만 매일 새로 적습니다.</div>
+    <div class="meta" style="margin-top:10px">적는 즉시 저장되고, 완료를 누르면 AI가 요약하고 평가합니다. 시장 전반·장기·중기·단기는 다음 날에도 그대로 이어지고, 오늘 계획만 매일 새로 적습니다.</div>
   </div>
 
   <div class="it cntc"><span class="jt num">오늘 <span id="j-n">0</span>/5</span><span class="cnt" id="j-dots" aria-hidden="true"></span><span class="now" id="j-nmsg"></span></div>
@@ -677,7 +683,8 @@ let toastT; function toast(m){ let e=$('j-toast'); if(!e){ e=document.createElem
 const cleanT=t=>({id:String(t.id),sym:/^[A-Z0-9]{2,12}$/.test(t.sym)?t.sym:'ETH',type:T2.includes(t.type)?t.type:TYPES[0],entry:n(t.entry),stop:n(t.stop),target:n(t.target),
   tags:(Array.isArray(t.tags)?t.tags:[]).filter(x=>TAGS.includes(x)),why:String(t.why||''),t0:+t.t0||0,t1:+t.t1||null,exit:n(t.exit),how:({'목표 도달':'목표','중간에 정리':'중간 정리'})[t.how]||(HOW.includes(t.how)?t.how:''),rev:String(t.rev||''),ai:String(t.ai||''),bn:String(t.bn||''),src:!!t.src,qty:n(t.qty),pnlU:Number.isFinite(t.pnlU)?t.pnlU:null,
   notes:(Array.isArray(t.notes)?t.notes:[]).map(x=>({t:+x.t||0,p:n(x.p),x:String(x.x||'')}))});
-const cleanV=v=>{ const o={}; for(const [k] of VF) if(v&&v[k]) o[k]={b:[1,0,-1].includes(v[k].b)?v[k].b:null,x:String(v[k].x||'')}; return o; };
+const cleanV=v=>{ const o={}; for(const [k] of VF) if(v&&v[k]) o[k]={b:[1,0,-1].includes(v[k].b)?v[k].b:null,x:String(v[k].x||'')};
+  if(v&&v.sum&&typeof v.sum==='object') for(const k in v.sum) if((k==='ev'||VF.some(f=>f[0]===k))&&v.sum[k]) (o.sum=o.sum||{})[k]={src:String(v.sum[k].src||''),x:String(v.sum[k].x||''),t:+v.sum[k].t||0}; return o; };
 function parse(s){ const d=JSON.parse(s); if(!d||!Array.isArray(d.trades)) throw 0;
   const views={}; for(const k in d.views||{}) if(/^\d{4}-\d\d-\d\d$/.test(k)) views[k]=cleanV(d.views[k]);
   return {trades:d.trades.filter(t=>t&&t.id&&n(t.entry)&&+t.t0).map(cleanT),views,draft:d.draft||{}}; }
@@ -713,12 +720,31 @@ const biasTxt=(k,b)=>b==null?'':BL(k).find(x=>x[1]===b)[0];
 function drawViews(){ const v=view();
   $('j-views').innerHTML=VF.map(([k,l])=>`<div class="vw"><span class="vl">${l}</span><span class="bi" role="group" aria-label="${l} 방향">${BL(k).map(([t,b])=>`<button type="button" class="b${b}" data-k="${k}" data-b="${b}" aria-pressed="${v[k]?.b===b}">${t}</button>`).join('')}</span><input data-k="${k}" aria-label="${l} 한 줄" autocomplete="off" placeholder="${k==='day'?'오늘 계획 한 줄':'한 줄 (선택)'}" value="${esc(v[k]?.x)}"></div>`).join('');
   sumViews(); }
-function sumViews(){ const v=view(), a=VF.filter(([k])=>v[k]?.b!=null).map(([k,l])=>`${k==='all'?'전반':k==='day'?'오늘':l} <b class="${col(v[k].b)}">${biasTxt(k,v[k].b)}</b>`), x=v.day?.x||'';
-  $('j-vs').innerHTML=`<p>${a.join(' · ')||(x?'':'내 관점을 아직 안 적음')}${x?` <span class="pl">${esc(x)}</span>`:''}</p>`; }
-$('j-vs').onclick=()=>$('j-vs').parentNode.classList.toggle('ex');
-const openView=o=>{ $('j-view').hidden=!o; $('j-vset').textContent=o?'닫기':'설정'; $('j-vset').setAttribute('aria-expanded',o); if(o) scrollTo(0,0); };
+/* 상단 관점: 항목마다 한 줄(AI 요약, 없으면 적은 그대로) + AI 평가 */
+let vBusy=false, vErr='', vRun=0;
+const vSrc=(v,k)=>[v[k]?.b??'',v[k]?.x||''].join('|'), vSig=v=>VF.map(([k])=>vSrc(v,k)).join('/'), vHas=(v,k)=>!!v[k]&&(v[k].b!=null||!!v[k].x.trim());
+function sumViews(){ const v=view(), q=v.sum||{}, on=VF.filter(([k])=>vHas(v,k)), ok=q.ev&&q.ev.src===vSig(v);
+  const ev=vBusy?'요약하고 평가하는 중…':vErr?vErr:ok?q.ev.x:getKey()?'관점이 바뀌었습니다. 평가를 새로 받으세요':'맨 아래에서 AI 키를 넣으면 요약과 평가가 나옵니다';
+  $('j-vs').innerHTML=!on.length?'<p><span class="k" style="width:auto">내 관점을 아직 안 적음</span></p>':on.map(([k,l])=>{ const m=q[k]&&q[k].src===vSrc(v,k)&&q[k].x; return `<p><span class="k">${l}</span>${v[k].b!=null?`<b class="${col(v[k].b)}">${biasTxt(k,v[k].b)}</b>`:''}<span class="x1">${esc(m||v[k].x)}</span></p>`; }).join('')+
+    `<p class="ev"><span class="k">AI 평가</span><span class="x1">${esc(ev)}${ok&&!vBusy&&!vErr?` <span class="t-mut">(${dk(q.ev.t)===dk(Date.now())?'':kst(q.ev.t,{month:'numeric',day:'numeric'})+' '}${hm(q.ev.t)} 기준)</span>`:''}</span>${getKey()&&!vBusy?`<button type="button" id="j-vre">${ok?'다시':'받기'}</button>`:''}</p>`; }
+async function judge(force){ const v=JSON.parse(JSON.stringify(view())), g=vSig(v); if(!getKey()||!VF.some(([k])=>vHas(v,k))||(!force&&v.sum?.ev?.src===g)) return; const run=++vRun; vBusy=true; vErr=''; sumViews();
+  try{ const mk=await market('ETH').catch(()=>{ throw '시세를 불러오지 못했습니다'; }), str={type:'STRING'};
+    const o=await gem(ROLE+`아래 <기록>은 내가 적은 시장 관점이다. 두 가지를 해라.
+1) all, lo, mi, sh, day: 각 항목에 내가 적은 글을 뜻을 바꾸지 말고 22자 안팎 한 문장으로 요약. 적지 않은 내용이나 네 의견을 보태지 마라. 가격 숫자는 남겨라. 글이 없는 항목은 빈 문자열.
+2) eval: 내 관점 전체에 대한 평가 한 문장, 70자 안팎. 기간별 관점끼리 앞뒤가 맞는지, 지금 차트와 맞는지 중 가장 중요한 한 가지를 짚고 약한 부분을 분명히 말해라.
+
+<시장>
+${mk}
+</시장>
+<기록>
+${VF.map(([k,l])=>`${k} (${l}): 방향 ${biasTxt(k,v[k]?.b)||'없음'}, 글: ${v[k]?.x||'없음'}`).join('\n')}
+</기록>`,null,{type:'OBJECT',properties:{all:str,lo:str,mi:str,sh:str,day:str,eval:str},required:['all','lo','mi','sh','day','eval']});
+    if(run!==vRun) return; const c=view(), q={}; for(const [k] of VF) if(v[k]?.x.trim()&&o[k]) q[k]={src:vSrc(v,k),x:String(o[k]),t:Date.now()}; q.ev={src:g,x:String(o.eval||''),t:Date.now()}; c.sum=q; D.views[dk(Date.now())]=c; save(); }
+  catch(e){ if(run===vRun) vErr=typeof e==='string'?e:'평가를 받지 못했습니다'; } finally{ if(run===vRun){ vBusy=false; sumViews(); } } }
+const openView=o=>{ $('j-view').hidden=!o; $('j-vset').textContent=o?'닫기':'설정'; $('j-vset').setAttribute('aria-expanded',o); if(o) scrollTo(0,0); else judge(false); };
 $('j-vset').onclick=()=>openView($('j-view').hidden); $('j-vdone').onclick=()=>openView(false);
-function setView(k,o){ const t=dk(Date.now()), v=view(); v[k]={b:null,x:'',...v[k],...o}; D.views[t]=v; save(); sumViews(); coach(); }
+$('j-vs').onclick=e=>{ if(e.target.closest('#j-vre')) judge(true); else $('j-vs').parentNode.classList.toggle('ex'); };
+function setView(k,o){ const t=dk(Date.now()), v=view(); v[k]={b:null,x:'',...v[k],...o}; D.views[t]=v; vErr=''; save(); sumViews(); coach(); }
 $('j-views').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; const k=b.dataset.k, on=b.getAttribute('aria-pressed')==='true';
   setView(k,{b:on?null:+b.dataset.b}); for(const x of b.parentNode.children) x.setAttribute('aria-pressed',!on&&x===b); });
 $('j-views').addEventListener('input',e=>setView(e.target.dataset.k,{x:e.target.value}));
@@ -806,7 +832,7 @@ $('j-open').addEventListener('click',e=>{ const b=e.target.closest('button'); if
 /* 지난 거래 */
 let more=20;
 function drawList(){ const a=closed().reverse(), g={}; for(const t of a.slice(0,more)) (g[dk(t.t0)]=g[dk(t.t0)]||[]).push(t);
-  $('j-list').innerHTML=!a.length?'<div class="now t-mut">끝낸 거래가 여기에 쌓입니다</div>':Object.keys(g).sort().reverse().map(d=>{ const all=a.filter(t=>dk(t.t0)===d), v=D.views[d]?.day; return `<div class="day num"><span>${+d.slice(5,7)}월 ${+d.slice(8)}일 · ${D.trades.filter(t=>dk(t.t0)===d).length}번${v&&(v.x||v.b!=null)?' · 계획 '+esc([biasTxt('day',v.b),v.x].filter(Boolean).join(' ')):''}</span><span>${pct(all.reduce((s,t)=>s+pnl(t),0))}</span></div>`+g[d].map(t=>`<details class="jl num"><summary><span class="t-mut">${hm(t.t0)}</span><span class="a">${t.sym} ${t.type}${t.stop||t.src?'':' · <span class="t-dn">손절 없음</span>'}</span><b class="${col(pnl(t))}">${pct(pnl(t))}</b></summary>
+  $('j-list').innerHTML=!a.length?'<div class="now t-mut">끝낸 거래가 여기에 쌓입니다</div>':Object.keys(g).sort().reverse().map(d=>{ const all=a.filter(t=>dk(t.t0)===d), v=D.views[d]?.day; const sm=all.reduce((s,t)=>s+pnl(t),0); return `<div class="day num"><span class="d">${+d.slice(5,7)}월 ${+d.slice(8)}일 ${'일월화수목금토'[new Date(d+'T00:00Z').getUTCDay()]}</span><span class="c">${D.trades.filter(t=>dk(t.t0)===d).length}번</span><span class="p">${v&&(v.x||v.b!=null)?esc([biasTxt('day',v.b),v.x].filter(Boolean).join(' ')):''}</span><b class="${col(sm)}">${pct(sm)}</b></div>`+g[d].map(t=>`<details class="jl num"><summary><span class="t-mut">${hm(t.t0)}</span><span class="a">${t.sym} ${t.type}${t.stop||t.src?'':' · <span class="t-dn">손절 없음</span>'}</span><b class="${col(pnl(t))}">${pct(pnl(t))}</b></summary>
   <div class="jd"><p>진입 ${p$(t.entry,t.sym)} → 청산 ${p$(t.exit,t.sym)} (${hm(t.t1)}${t.how?', '+t.how:''})</p>${t.qty?`<p>수량 ${t.qty} · 순손익 약 ${sg(net(t))} USDT (수수료 약 ${fmt(fee(t),1)} 포함)</p>`:''}${t.src?'':`<p>손절 ${p$(t.stop,t.sym)} · 목표 ${p$(t.target,t.sym)}</p>`}${t.tags.length||t.why?`<p>근거: ${esc([t.tags.join(', '),t.why].filter(Boolean).join(' · '))}</p>`:''}${t.notes.map(m=>`<p>${hm(m.t)} ${m.p?p$(m.p,t.sym):''} · ${esc(m.x)}</p>`).join('')}${t.rev?`<p>돌아보기: ${esc(t.rev)}</p>`:''}${t.ai?`<p class="t-mut" style="white-space:pre-wrap">진입 때 AI 의견\n${aiH(t.ai)}</p>`:''}<button type="button" class="jb" data-re="${esc(t.id)}">수정</button></div></details>`).join(''); }).join('')+(a.length>more?'<button type="button" class="jb" data-more style="margin-top:10px">더 보기</button>':''); }
 $('j-list').addEventListener('click',e=>{ if(e.target.closest('[data-more]')){ more+=30; drawList(); return; } const b=e.target.closest('[data-re]'); if(!b) return; const t=byId(b.dataset.re); X[t.id]={end:true,exit:String(t.exit),how:t.how,rev:t.rev}; t.exit=null; save(); drawAll(); $('j-open').scrollIntoView(); });
 
@@ -814,7 +840,7 @@ $('j-list').addEventListener('click',e=>{ if(e.target.closest('[data-more]')){ m
 function stats(){ const a=closed(); if(!a.length) return null; const m=x=>x.length?x.reduce((s,t)=>s+pnl(t),0)/x.length:null, wr=x=>x.length?x.filter(t=>pnl(t)>0).length/x.length*100:null, r=x=>({n:x.length,wr:wr(x),avg:m(x),u:x.some(t=>t.qty)?x.reduce((s,t)=>s+(net(t)||0),0):null});
   const days={}; for(const t of [...D.trades].sort((x,y)=>x.t0-y.t0)) (days[dk(t.t0)]=days[dk(t.t0)]||[]).push(t);
   const o5=new Set(Object.values(days).flatMap(d=>d.slice(LIM))), rows=[['전체',r(a)]];
-  for(const y of T2) rows.push([y,r(a.filter(t=>t.type===y))]);
+  rows.push(['롱',r(a.filter(t=>dir(t)>0))],['숏',r(a.filter(t=>dir(t)<0))]);
   const hd=(l,x,y)=>rows.push([l,r(a.filter(t=>t.qty&&t.t1-t.t0>=x*6e4&&t.t1-t.t0<y*6e4))]); hd('15분 안에 끝냄',0,15); hd('15분~4시간',15,240); hd('4시간 이상',240,1e12);
   rows.push(['하루 5번째까지',r(a.filter(t=>!o5.has(t)))],['6번째부터',r(a.filter(t=>o5.has(t)))],['손실 30분 안에 재진입',r(a.filter(t=>a.some(p=>p!==t&&pnl(p)<0&&t.t0>=p.t1&&t.t0-p.t1<1800000)))],['손절 없이 진입',r(a.filter(t=>!t.stop&&!t.src))],['그냥 느낌',r(a.filter(t=>t.tags.includes('그냥 느낌')))]);
   const w=a.filter(t=>pnl(t)>0), l=a.filter(t=>pnl(t)<0);
@@ -913,8 +939,8 @@ $('j-habgo').onclick=async()=>{ if(closed().length<3){ toast('끝낸 거래가 3
 $('j-copy').onclick=async()=>{ if(!closed().length){ toast('아직 끝낸 거래가 없습니다'); return; } try{ await navigator.clipboard.writeText(ASK+'\n\n'+report()); toast('복사됨. Claude에 붙여넣으세요'); }catch(e){ toast('복사가 막혔습니다. 백업 파일을 저장해 올려 주세요'); } };
 
 /* 키 · 백업 */
-const drawKey=()=>{ const k=getKey(); $('j-ks').textContent=k?'AI 켜짐':'AI 꺼짐'; $('j-key').placeholder=k?'저장됨':'여기에 붙여넣기'; };
-$('j-ksave').onclick=()=>{ const v=$('j-key').value.trim(); if(!v){ toast('키를 붙여넣어 주세요'); return; } try{ localStorage.setItem(AK,v); $('j-key').value=''; $('j-pst').hidden=true; toast('키 저장됨'); }catch(e){ toast('저장 실패'); } drawKey(); };
+const drawKey=()=>{ sumViews(); const k=getKey(); $('j-ks').textContent=k?'AI 켜짐':'AI 꺼짐'; $('j-key').placeholder=k?'저장됨':'여기에 붙여넣기'; };
+$('j-ksave').onclick=()=>{ const v=$('j-key').value.trim(); if(!v){ toast('키를 붙여넣어 주세요'); return; } try{ localStorage.setItem(AK,v); $('j-key').value=''; $('j-pst').hidden=true; toast('키 저장됨'); judge(false); }catch(e){ toast('저장 실패'); } drawKey(); };
 $('j-kdel').onclick=()=>{ try{ localStorage.removeItem(AK); }catch(e){} drawKey(); toast('키를 지웠습니다'); };
 $('j-exp').onclick=()=>{ const a=document.createElement('a'), u=URL.createObjectURL(new Blob([JSON.stringify({trades:D.trades,views:D.views},null,1)],{type:'application/json'})); a.href=u; a.download=`매매일지_${dk(Date.now())}.json`; a.click(); setTimeout(()=>URL.revokeObjectURL(u),5000); };
 $('j-impb').onclick=()=>$('j-imp').click();
@@ -942,7 +968,7 @@ $('j-bnf').onchange=async e=>{ const f=e.target.files[0], s=$('j-bns'); e.target
   catch(x){ s.textContent=typeof x==='string'?x:'PDF를 읽지 못했습니다. 바이낸스에서 다시 받아 주세요.'; } $('j-bn').disabled=false; };
 
 /* 새 버전 확인: 폰이 예전 화면을 붙잡고 있으면 최신으로 바꿈 */
-const VER='2612250118'; let verT=0;
+const VER='2612250125'; let verT=0;
 async function fresh(first){ if(Date.now()-verT<60000||!/^http/.test(location.protocol)) return; verT=Date.now();
   try{ const h=await (await fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'})).text(), v=/const VER='(\d+)'/.exec(h)?.[1]; if(!v||+v<=+VER) return;
     const go=()=>location.replace(location.pathname+'?v='+v+(location.hash||'')); if(first&&new URLSearchParams(location.search).get('v')!==v&&!/INPUT|SELECT/.test(document.activeElement?.tagName)) return go();
