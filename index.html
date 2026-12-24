@@ -44,7 +44,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Geist,-apple-s
 .jm .row1{border:0;padding:0;flex-wrap:nowrap;gap:6px;align-items:center}.jm .px{font-size:18px}.jm .chg{font-size:12px;white-space:nowrap}.jm .dot{margin-left:2px}
 .jm .tabs button{min-height:40px}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-#top-loss{display:flex;align-items:baseline;gap:8px;width:100%;margin:-6px 0 4px;padding:4px 0;border:0;background:none;font:inherit;font-size:12px;color:var(--mut);text-align:left;cursor:pointer;font-variant-numeric:tabular-nums}#top-loss>b{font-size:17px}#top-loss .wl{margin-left:auto}.jm #top-loss{grid-column:1/-1;margin:0}
+#top-loss{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 7px;width:100%;margin:-6px 0 4px;padding:4px 0;border:0;background:none;font:inherit;font-size:12px;color:var(--mut);text-align:left;cursor:pointer;font-variant-numeric:tabular-nums}#top-loss>b{font-size:17px}#top-loss .wl{margin-left:auto}#top-loss .kw{font-size:14px;font-weight:700}#top-loss>*{white-space:nowrap}.jm #top-loss{grid-column:1/-1;margin:0}
 </style>
 <header class="top">
   <button type="button" id="top-loss" hidden aria-label="지금까지 손익, 눌러서 돈 설정 열기"></button>
@@ -270,7 +270,7 @@ details[open] summary::before{content:"접기 ▴"}
   <div class="it"><details class="fold" id="j-mon"><summary><span>돈 설정</span><span class="vs num" id="j-ms"></span></summary>
     <div class="j4 num" style="grid-template-columns:repeat(4,1fr)"><label>선물 지갑<input id="m-wal" inputmode="decimal" autocomplete="off"></label><label>지금까지 손익<input id="m-tot" inputmode="text" autocomplete="off"></label><label>손실 한도 %<input id="m-risk" inputmode="decimal" autocomplete="off"></label><label>규모 한도 배<input id="m-cap" inputmode="decimal" autocomplete="off"></label></div>
     <div class="jrow"><button type="button" class="jb" id="m-save">저장</button></div>
-    <div class="meta">거래를 끝내거나 바이낸스 PDF를 넣으면 지갑과 손익이 자동으로 바뀝니다. spot으로 옮겼으면 지갑 금액만 고치세요. 이 숫자들은 이 브라우저에만 저장됩니다.</div>
+    <div class="meta"><span id="m-fx"></span>거래를 끝내거나 바이낸스 PDF를 넣으면 지갑과 손익이 자동으로 바뀝니다. spot으로 옮겼으면 지갑 금액만 고치세요. 이 숫자들은 이 브라우저에만 저장됩니다.</div>
   </details></div>
 
   <div class="it"><details class="fold" id="j-set"><summary><span>AI 연결 · 백업</span><span class="vs" id="j-ks"></span></summary>
@@ -819,8 +819,15 @@ const mark=(t,k)=>{ t.vio=[...new Set([...(t.vio||[]),k])].sort(); };
 function countMsg(){ const c=today().length, w=wait(), e=dayStop(), hr=+kst(Date.now(),{hour:'2-digit',hourCycle:'h23'}).replace(/\D/g,''), u=today().filter(t=>t.exit&&net(t)!=null).reduce((a,t)=>a+net(t),0);
   return e?`오늘 ${e}, 종료. 바이낸스 쿨링 기간 켜기${hr>=20?' (1일은 밤 11:59에 풀리니 1주로)':''}`: w?`손실 후 대기 ${Math.floor(w/60000)}:${String(Math.floor(w%60000/1000)).padStart(2,'0')} · 앱 닫고 쉬기`: c>LIM?`정한 횟수를 ${c-LIM}번 넘김. 다음 진입은 내일로`: c===LIM?'오늘 5번을 다 씀. 여기서 멈추면 성공': c?`${LIM-c}번 남음${u?` · 오늘 ${sg(u)} USDT`:''}`:'5번뿐이니 좋은 자리에만'; }
 function tick(){ const e=$('j-nmsg'), m=countMsg(), hot=!!(wait()||dayStop()); if(e.textContent!==m) e.textContent=m; e.classList.toggle('hot',hot); }
+/* 원화: 업비트 USDT 시세(30초), 안 되면 코인게코 */
+let FX=null, FXs='', FXt=0;
+async function fx(){ if(document.hidden||Date.now()-FXt<25000) return; FXt=Date.now();
+  try{ const v=+(await J('https://api.upbit.com/v1/ticker?markets=KRW-USDT'))[0].trade_price; if(!(v>0)) throw 0; FX=v; FXs='업비트'; }
+  catch(e){ try{ const v=+(await J('https://api.coingecko.com/api/v3/simple/price?ids=tether&vs_currencies=krw')).tether.krw; if(v>0){ FX=v; FXs='코인게코'; } }catch(_){} }
+  drawTop(); $('m-fx').textContent=FX?`1 USDT = ${fmt(FX,0)}원 (${FXs} 시세). `:''; }
+const won=v=>{ const w=v*FX, a=Math.abs(w), g=w<0?'−':w>0?'+':''; return a>=1e8?`${g}${(a/1e8).toFixed(2)}억원`:a>=1e4?`${g}${fmt(a/1e4,a<1e5?1:0)}만원`:`${g}${fmt(a,0)}원`; };
 function drawTop(){ const e=$('top-loss'), v=total(); e.hidden=v==null; if(v==null) return; const w=wallet(), u=D.trades.filter(t=>!t.exit&&t.qty&&price(t.sym)).reduce((a,t)=>a+dir(t)*(price(t.sym)-t.entry)*t.qty,0), has=D.trades.some(t=>!t.exit&&t.qty&&price(t.sym));
-  const h=`<span>지금까지</span><b class="${col(v)}">${sg(v)} USDT</b>${has?`<span>진행 중 <b class="${col(u)}">${sg(u)}</b></span>`:''}${w!=null?`<span class="wl">지갑 ${fmt(w,0)}</span>`:''}`; if(e._h!==h) e.innerHTML=e._h=h; }
+  const h=`<span>누적</span><b class="${col(v)}">${sg(v)} USDT</b>${FX?`<span class="kw ${col(v)}">${won(v)}</span>`:''}${has?`<span>진행 <b class="${col(u)}">${sg(u)}</b></span>`:''}${w!=null?`<span class="wl">지갑 ${fmt(w,0)}</span>`:''}`; if(e._h!==h) e.innerHTML=e._h=h; }
 function drawCount(){ const c=today().length;
   $('j-n').textContent=c; $('j-dots').innerHTML=Array.from({length:Math.max(LIM,Math.min(c,10))},(_,i)=>`<i class="${i<c?(i>=LIM?'ov':'on'):''}"></i>`).join(''); tick(); drawTop(); drawRules(); }
 /* 내 룰 7개 + 약속 + 4주 진행 */
@@ -1106,13 +1113,17 @@ $('m-save').onclick=()=>{ const num=i=>{ const x=parseFloat($(i).value.replace(/
   if(v!=null&&(v0==null||Math.round(v0)!==v)) D.cfg.base={amt:v,at:now}; D.cfg.risk=num('m-risk')>0?num('m-risk'):2; D.cfg.cap=num('m-cap')>0?num('m-cap'):5; if(save()) toast('저장됨'); drawAll(); };
 $('top-loss').onclick=()=>{ history.replaceState(null,'','#journal'); tab(true); $('j-mon').open=true; $('j-mon').scrollIntoView({block:'center'}); };
 setInterval(()=>{ if(!document.hidden) drawTop(); },1000);
+fx(); setInterval(fx,30000); document.addEventListener('visibilitychange',fx);
 
 /* 새 버전 확인: 폰이 예전 화면을 붙잡고 있으면 최신으로 바꿈 */
-const VER='2612250157'; let verT=0;
+const VER='2612250201'; let verT=0;
 async function fresh(first){ if(Date.now()-verT<60000||!/^http/.test(location.protocol)) return; verT=Date.now();
   try{ const h=await (await fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'})).text(), v=/const VER='(\d+)'/.exec(h)?.[1]; if(!v||+v<=+VER) return;
-    const go=()=>location.replace(location.pathname+'?v='+v+(location.hash||'')); if(first&&new URLSearchParams(location.search).get('v')!==v&&!/INPUT|SELECT/.test(document.activeElement?.tagName)) return go();
+    /* 주소는 그대로 두고 저장된 예전 화면만 새로 받아 다시 엶 */
+    const go=async()=>{ try{ sessionStorage.setItem('tj.ver',v); }catch(e){} await fetch(location.pathname,{cache:'reload'}).catch(()=>{}); location.reload(); };
+    let tried=null; try{ tried=sessionStorage.getItem('tj.ver'); }catch(e){} if(first&&tried!==v&&!/INPUT|SELECT/.test(document.activeElement?.tagName)) return go();
     if($('j-upd')) return; const b=document.createElement('button'); b.id='j-upd'; b.type='button'; b.className='jb go'; b.style.cssText='position:fixed;left:50%;bottom:72px;transform:translateX(-50%);z-index:9;box-shadow:0 4px 16px rgba(0,0,0,.5)'; b.textContent='새 버전으로 바꾸기'; b.onclick=go; document.body.append(b); }catch(e){} }
+if(new URLSearchParams(location.search).has('v')) history.replaceState(null,'',location.pathname+location.hash);
 fresh(true); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) fresh(false); });
 
 /* 탭 */
