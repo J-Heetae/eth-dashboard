@@ -42,9 +42,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Geist,-apple-s
 .jm .bar,.jm .ends,.jm .sum,.jm .top>.sub{display:none}
 .jm .top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px;padding-top:4px}.jm .tabs,.jm .vst{grid-column:1/-1}.jm .tabs{margin:0 0 8px}.jm .verdict{margin:0;flex:1;gap:8px}.jm .vbig{font-size:16px}.jm .vsc{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
 .jm .row1{border:0;padding:0;flex-wrap:nowrap;gap:6px;align-items:center}.jm .px{font-size:18px}.jm .chg{font-size:12px;white-space:nowrap}.jm .dot{margin-left:2px}
-.vst{display:none}.jm .vst{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);margin-top:8px;padding-top:4px;margin-bottom:-6px}
-.vst>div{flex:1;font-size:12px;color:var(--mut);line-height:1.5}.vst p{margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vst b{font-weight:700}.vst .pl{color:var(--ink)}
-.vst button{font:inherit;font-size:13px;min-height:44px;padding:0 4px 0 10px;border:0;background:none;color:var(--ink);cursor:pointer}
+.vst{display:none}.jm .vst{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);margin-top:8px;margin-bottom:-8px}
+.vst>div{flex:1;font-size:12px;color:var(--mut);line-height:1.5}.jm .tabs button{min-height:40px}.vst.ex p{white-space:normal}.vst p{margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vst b{font-weight:700}.vst .pl{color:var(--ink)}
+.vst button{font:inherit;font-size:13px;min-height:36px;padding:0 4px 0 10px;border:0;background:none;color:var(--ink);cursor:pointer}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 </style>
 <header class="top">
@@ -194,7 +194,29 @@ details[open] summary::before{content:"접기 ▴"}
 #jr .fold[open]>summary::after{content:"▴"}#jr .fold{margin:0}
 .vs{font-size:12px;font-weight:400;color:var(--mut)}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;z-index:9;max-width:90vw;width:max-content}
-@media(max-width:420px){.vw .bi button{padding:0 9px}}
+/* 폰에서 한눈에 보이게 촘촘한 배치 */
+#jr .it{margin-top:8px;padding:9px 10px}
+#jr input,#jr select{min-height:40px;padding:4px 7px;font-size:15px}
+#jr label{font-size:11px;line-height:1.3}#jr label input,#jr label select{margin-top:2px}
+#jr select{appearance:none;-webkit-appearance:none;text-overflow:ellipsis}
+#jr .jb{min-height:40px;padding:0 10px;font-size:13px;white-space:nowrap}
+#jr .h .jb{min-height:36px}
+#jr .jt{font-size:15px;white-space:nowrap}
+#jr .jrow{gap:6px;margin-top:6px;flex-wrap:nowrap}#jr .jrow.wr{flex-wrap:wrap}#jr .jrow>input.f{width:0}
+.j4{display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr;gap:5px;margin-top:6px;align-items:end}
+#jr .j4 input,#jr .j4 select{padding:4px 6px}
+.swr{display:flex;align-items:center;gap:6px}.swr .stopw{flex:1}.swr .stopw:empty{display:none}.swr .jb{margin-top:6px}
+#jr .stopw{margin-top:6px;font-size:12px;line-height:1.35}
+#jr .tg{gap:5px;margin:6px 0 0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+#jr .tg button,#jr .bi button{min-height:34px;padding:0 9px;font-size:12px;white-space:nowrap;flex:none}
+#jr .co{margin-top:6px;font-size:13px}#jr .co li{padding:2px 0 2px 16px}#jr .co li::before{left:2px;top:8px;width:6px;height:6px}
+#jr .aib{margin-top:6px;padding:7px 9px;font-size:13px;line-height:1.45}
+.cntc{display:flex;align-items:center;gap:8px}#jr .cntc .jt{flex:none}.cntc .now{margin:0;font-size:12px;color:var(--mut);line-height:1.35;flex:1}.cntc .cnt{gap:3px;flex:none}.cntc .cnt i{width:12px;height:7px}
+#jr .vw{display:flex;align-items:center;gap:6px;margin-top:6px}.vw .vl{width:50px;flex:none;font-size:12px}#jr .vw input{flex:1;width:0}
+#jr .nt{grid-template-columns:auto 1fr;margin-top:4px;gap:6px;font-size:11px}#jr .nt input{min-height:34px;font-size:14px;border-color:transparent}
+#jr .val{font-size:17px}#jr .jl summary{min-height:38px;font-size:13px}#jr .day{margin-top:8px}
+#jr .tb{font-size:13px}#jr .tb td{padding:5px 4px}
+#jr .fold>summary{min-height:36px;font-size:15px}
 </style>
 <main id="jr" hidden>
   <div class="it" id="j-view" hidden><div class="h"><span class="jt">내 관점</span><button type="button" class="jb" id="j-vdone">완료</button></div>
@@ -202,30 +224,20 @@ details[open] summary::before{content:"접기 ▴"}
     <div class="meta" style="margin-top:10px">적는 즉시 저장. 시장 전반·장기·중기·단기는 다음 날에도 그대로 이어지고, 오늘 계획만 매일 새로 적습니다.</div>
   </div>
 
-  <div class="it">
-    <div class="h"><span class="jt">오늘 거래 <span class="num" id="j-n">0</span> / 5</span><span class="cnt" id="j-dots" aria-hidden="true"></span></div>
-    <div class="now" id="j-nmsg"></div>
-  </div>
-
-  <button type="button" class="jb go" id="j-photo" style="width:100%;margin-top:10px">차트 사진 올리기</button><input type="file" id="j-pic" accept="image/*" hidden>
-  <div class="aib" id="j-pst" role="status" style="background:var(--card)" hidden></div>
+  <div class="it cntc"><span class="jt num">오늘 <span id="j-n">0</span>/5</span><span class="cnt" id="j-dots" aria-hidden="true"></span><span class="now" id="j-nmsg"></span></div>
 
   <div id="j-open"></div>
 
-  <div class="it"><details class="fold" id="j-newd" open><summary><span>새 ETH 거래</span></summary>
-    <div class="jrow" style="margin-top:4px">
-      <label class="f">종류<select id="j-type"><option value="">선택</option><option>돌파 롱</option><option>눌림 롱</option><option>추격 롱</option><option>이탈 숏</option><option>되돌림 숏</option><option>추격 숏</option></select></label>
-    </div>
-    <div class="jrow"><label class="f">진입가<input id="j-entry" inputmode="decimal" autocomplete="off"></label><button type="button" class="jb num" id="j-now">현재가</button></div>
-    <div class="jrow"><label class="f">손절가<input id="j-stop" inputmode="decimal" autocomplete="off"></label><label class="f">목표가 (없어도 됨)<input id="j-target" inputmode="decimal" autocomplete="off"></label></div>
-    <div class="stopw" id="j-sw" role="status"></div>
-    <button type="button" class="jb num" id="j-swing" style="margin-top:8px" hidden></button>
+  <div class="it"><div id="j-newd">
+    <div class="h"><span class="jt">새 거래</span><button type="button" class="jb num" id="j-now">현재가</button><button type="button" class="jb go" id="j-photo">사진으로 채우기</button><input type="file" id="j-pic" accept="image/*" hidden></div>
+    <div class="aib" id="j-pst" role="status" hidden></div>
+    <div class="j4 num"><label>종류<select id="j-type"><option value="">선택</option><option>롱</option><option>숏</option><option>돌파 롱</option><option>눌림 롱</option><option>추격 롱</option><option>이탈 숏</option><option>되돌림 숏</option><option>추격 숏</option></select></label><label>진입가<input id="j-entry" inputmode="decimal" autocomplete="off"></label><label>손절가<input id="j-stop" inputmode="decimal" autocomplete="off"></label><label>목표가<input id="j-target" inputmode="decimal" autocomplete="off" placeholder="선택"></label></div>
+    <div class="swr"><div class="stopw" id="j-sw" role="status"></div><button type="button" class="jb num" id="j-swing" hidden></button></div>
     <div class="tg" id="j-tags" role="group" aria-label="진입 근거"></div>
-    <input id="j-why" aria-label="진입 근거 한 줄" placeholder="근거 한 줄 (안 써도 됨)" autocomplete="off">
+    <div class="jrow"><input id="j-why" class="f" aria-label="진입 근거 한 줄" placeholder="근거 한 줄 (선택)" autocomplete="off"><button type="button" class="jb" id="j-ask">AI 의견</button><button type="button" class="jb go" id="j-start">진입 기록</button></div>
     <ul class="co" id="j-coach"></ul>
     <div class="aib" id="j-ai" role="status" hidden></div>
-    <div class="jrow"><button type="button" class="jb go f" id="j-start">진입 기록</button><button type="button" class="jb" id="j-ask">AI 의견</button></div>
-  </details></div>
+  </div></div>
 
   <div class="it"><div class="h"><span class="jt">지난 거래</span><button type="button" class="jb" id="j-bn">바이낸스 PDF 가져오기</button><input type="file" id="j-bnf" accept="application/pdf,.pdf" hidden></div>
     <div class="aib" id="j-bns" role="status" hidden></div><div id="j-list"></div></div>
@@ -646,9 +658,9 @@ box.appendChild(inner); box.appendChild(tv); $('tv').appendChild(box);
 {
 const LIM=5, KEY='tj.v1', AK='tj.key', MODELS=['gemini-3.8-flash','gemini-3.6-flash','gemini-3.5-flash-lite'];
 const VF=[['all','시장 전반'],['lo','장기'],['mi','중기'],['sh','단기'],['day','오늘 계획']];
-const TAGS=['지지·저항','추세','거래량','뉴스','그냥 느낌'], HOW=['목표 도달','손절','중간에 정리'];
+const TAGS=['지지·저항','추세','거래량','뉴스','그냥 느낌'], HOW=['목표','손절','중간 정리'];
 const TYPES=['돌파 롱','눌림 롱','추격 롱','이탈 숏','되돌림 숏','추격 숏'];
-const T2=[...TYPES,'롱','숏']; /* 롱·숏: 거래소 내역에서 가져와 종류를 모르는 거래 */
+const T2=[...TYPES,'롱','숏']; 
 const fee=t=>0.0005*t.qty*(t.entry+t.exit), net=t=>t.qty&&t.exit?(t.pnlU??dir(t)*(t.exit-t.entry)*t.qty)-fee(t):null, sg=v=>(v>0?'+':v<0?'−':'')+fmt(Math.abs(v),0);
 const aiH=s=>esc(s).replace(/^([^:\n]{1,14}):/gm,'<b>$1</b>:');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -663,7 +675,7 @@ let toastT; function toast(m){ let e=$('j-toast'); if(!e){ e=document.createElem
 
 /* 저장소 */
 const cleanT=t=>({id:String(t.id),sym:/^[A-Z0-9]{2,12}$/.test(t.sym)?t.sym:'ETH',type:T2.includes(t.type)?t.type:TYPES[0],entry:n(t.entry),stop:n(t.stop),target:n(t.target),
-  tags:(Array.isArray(t.tags)?t.tags:[]).filter(x=>TAGS.includes(x)),why:String(t.why||''),t0:+t.t0||0,t1:+t.t1||null,exit:n(t.exit),how:HOW.includes(t.how)?t.how:'',rev:String(t.rev||''),ai:String(t.ai||''),bn:String(t.bn||''),src:!!t.src,qty:n(t.qty),pnlU:Number.isFinite(t.pnlU)?t.pnlU:null,
+  tags:(Array.isArray(t.tags)?t.tags:[]).filter(x=>TAGS.includes(x)),why:String(t.why||''),t0:+t.t0||0,t1:+t.t1||null,exit:n(t.exit),how:({'목표 도달':'목표','중간에 정리':'중간 정리'})[t.how]||(HOW.includes(t.how)?t.how:''),rev:String(t.rev||''),ai:String(t.ai||''),bn:String(t.bn||''),src:!!t.src,qty:n(t.qty),pnlU:Number.isFinite(t.pnlU)?t.pnlU:null,
   notes:(Array.isArray(t.notes)?t.notes:[]).map(x=>({t:+x.t||0,p:n(x.p),x:String(x.x||'')}))});
 const cleanV=v=>{ const o={}; for(const [k] of VF) if(v&&v[k]) o[k]={b:[1,0,-1].includes(v[k].b)?v[k].b:null,x:String(v[k].x||'')}; return o; };
 function parse(s){ const d=JSON.parse(s); if(!d||!Array.isArray(d.trades)) throw 0;
@@ -699,10 +711,11 @@ function view(){ const t=dk(Date.now()); if(D.views[t]) return D.views[t];
 const BL=k=>k==='day'?[['롱',1],['관망',0],['숏',-1]]:[['상승',1],['횡보',0],['하락',-1]];
 const biasTxt=(k,b)=>b==null?'':BL(k).find(x=>x[1]===b)[0];
 function drawViews(){ const v=view();
-  $('j-views').innerHTML=VF.map(([k,l])=>`<div class="vw"><div class="h"><span class="nm">${l}</span><span class="bi" role="group" aria-label="${l} 방향">${BL(k).map(([t,b])=>`<button type="button" class="b${b}" data-k="${k}" data-b="${b}" aria-pressed="${v[k]?.b===b}">${t}</button>`).join('')}</span></div><input data-k="${k}" aria-label="${l} 한 줄" autocomplete="off" placeholder="${k==='day'?'오늘 어떻게 거래할지 한 줄':'한 줄 (안 써도 됨)'}" value="${esc(v[k]?.x)}"></div>`).join('');
+  $('j-views').innerHTML=VF.map(([k,l])=>`<div class="vw"><span class="vl">${l}</span><span class="bi" role="group" aria-label="${l} 방향">${BL(k).map(([t,b])=>`<button type="button" class="b${b}" data-k="${k}" data-b="${b}" aria-pressed="${v[k]?.b===b}">${t}</button>`).join('')}</span><input data-k="${k}" aria-label="${l} 한 줄" autocomplete="off" placeholder="${k==='day'?'오늘 계획 한 줄':'한 줄 (선택)'}" value="${esc(v[k]?.x)}"></div>`).join('');
   sumViews(); }
 function sumViews(){ const v=view(), a=VF.filter(([k])=>v[k]?.b!=null).map(([k,l])=>`${k==='all'?'전반':k==='day'?'오늘':l} <b class="${col(v[k].b)}">${biasTxt(k,v[k].b)}</b>`), x=v.day?.x||'';
-  $('j-vs').innerHTML=(a.length?`<p>${a.join(' · ')}</p>`:'')+(x?`<p class="pl">${esc(x)}</p>`:a.length?'':'<p>내 관점을 아직 안 적음</p>'); }
+  $('j-vs').innerHTML=`<p>${a.join(' · ')||(x?'':'내 관점을 아직 안 적음')}${x?` <span class="pl">${esc(x)}</span>`:''}</p>`; }
+$('j-vs').onclick=()=>$('j-vs').parentNode.classList.toggle('ex');
 const openView=o=>{ $('j-view').hidden=!o; $('j-vset').textContent=o?'닫기':'설정'; $('j-vset').setAttribute('aria-expanded',o); if(o) scrollTo(0,0); };
 $('j-vset').onclick=()=>openView($('j-view').hidden); $('j-vdone').onclick=()=>openView(false);
 function setView(k,o){ const t=dk(Date.now()), v=view(); v[k]={b:null,x:'',...v[k],...o}; D.views[t]=v; save(); sumViews(); coach(); }
@@ -728,8 +741,8 @@ function wrong(t){ if(!t.type||!t.entry) return ''; const s=dir(t), side=s>0?['�
   if(t.stop&&s*(t.entry-t.stop)<=0) return `${w}인데 손절가가 진입가 ${side[1]}에 있습니다. ${side[0]}쪽 가격으로 고쳐 주세요`;
   if(t.target&&s*(t.target-t.entry)<=0) return `${w}인데 목표가가 진입가 ${side[0]}에 있습니다. ${side[1]}쪽 가격으로 고쳐 주세요`; return ''; }
 function coach(){ const t=formT(), c=C[t.sym], o=[], s=t.type?dir(t):0, bad=wrong(t);
-  $('j-sw').textContent= bad|| (t.stop?'':'손절가를 걸어라. 레버리지 포지션은 손절이 없으면 급변 한 번에 청산까지 간다.');
-  const sw=$('j-swing'); sw.hidden=!(c&&s&&!t.stop); if(!sw.hidden) sw.textContent=`최근 3시간 ${s>0?'저점':'고점'} ${p$(s>0?c.lo:c.hi,t.sym)} 넣기`;
+  $('j-sw').textContent= bad|| (t.stop?'':'손절가를 걸어라. 없으면 급변 한 번에 청산까지 간다.');
+  const sw=$('j-swing'); sw.hidden=!(c&&s&&!t.stop); if(!sw.hidden) sw.textContent=`3시간 ${s>0?'저점':'고점'} ${p$(s>0?c.lo:c.hi,t.sym)}`;
   if(streak()>=3) o.push(['w','오늘 3연패 이상. 내 규칙은 오늘 종료']);
   if(today().length>=LIM) o.push(['w',`오늘 이미 ${today().length}번 거래함. 이번이 정말 앞의 5번보다 좋은 자리인가?`]);
   const l=closed().at(-1); if(l&&pnl(l)<0&&Date.now()-l.t1<1800000) o.push(['w',`${Math.max(1,Math.round((Date.now()-l.t1)/60000))}분 전에 손실로 끝남. 만회하려는 진입이 아닌지 확인`]);
@@ -760,24 +773,20 @@ $('j-swing').onclick=()=>{ const t=formT(), c=C[t.sym]; put('stop',(dir(t)>0?c.l
 $('j-start').onclick=()=>{ const t=formT(), bad=wrong(t);
   if(!t.type){ toast('종류를 골라 주세요'); $('j-type').focus(); return; } if(!t.entry){ toast('진입가를 넣어 주세요'); $('j-entry').focus(); return; } if(bad){ toast(bad); return; }
   D.trades.push(cleanT({...t,id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t0:Date.now(),notes:[],ai:aiSig===sig(t)?$('j-ai').textContent:''}));
-  D.draft={sym:t.sym,tags:[]}; clearTimeout(aiT); aiRun++; aiSig=''; $('j-ai').hidden=true; $('j-ask').disabled=false; if(save()) toast('진입 기록됨'); fillForm(); drawAll(); $('j-newd').open=false; $('j-open').scrollIntoView({block:'center'}); };
+  D.draft={sym:t.sym,tags:[]}; clearTimeout(aiT); aiRun++; aiSig=''; $('j-ai').hidden=true; $('j-ask').disabled=false; if(save()) toast('진입 기록됨'); fillForm(); drawAll(); $('j-open').scrollIntoView({block:'center'}); };
 
 /* 진행 중 */
 const X={}; /* 거래별 쓰다 만 입력 */
 const byId=i=>D.trades.find(t=>t.id===i);
 function drawOpen(){ const a=D.trades.filter(t=>!t.exit).sort((x,y)=>y.t0-x.t0);
-  $('j-open').innerHTML=a.map(t=>{ const x=X[t.id]||(X[t.id]={}); return `<div class="it" data-id="${esc(t.id)}"><div class="h"><span class="jt">${t.sym} ${t.type}</span><span class="val num" data-live>—</span></div>
-  <div class="meta">${kst(t.t0,{month:'numeric',day:'numeric'})} ${hm(t.t0)} 진입${t.tags.length?' · '+t.tags.join(', '):''}${t.why?' · '+esc(t.why):''}</div>
-  <div class="j3">${[['entry','진입가'],['stop','손절가'],['target','목표가']].map(([k,l])=>`<label>${l}<input data-e="${k}" inputmode="decimal" autocomplete="off" value="${t[k]??''}"></label>`).join('')}</div>
+  $('j-open').innerHTML=a.map(t=>{ const x=X[t.id]||(X[t.id]={}); return `<div class="it" data-id="${esc(t.id)}"><div class="h"><span class="jt">${t.sym} ${t.type}</span><span class="meta" style="flex:1;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${hm(t.t0)}${t.tags.length?' · '+t.tags.join(', '):''}${t.why?' · '+esc(t.why):''}</span><span class="val num" data-live>—</span></div>
+  <div class="j4 num" style="grid-template-columns:1fr 1fr 1fr auto">${[['entry','진입가'],['stop','손절가'],['target','목표가']].map(([k,l])=>`<label>${l}<input data-e="${k}" inputmode="decimal" autocomplete="off" value="${t[k]??''}"></label>`).join('')}<button type="button" class="jb go" data-a="end">${x.end?'접기':'거래 끝내기'}</button></div>
   <div class="stopw"${t.stop?' hidden':''}>손절가를 걸어라. 지금 거래소에서 걸고 여기에도 적기.</div>
-  ${t.notes.map((m,i)=>`<div class="nt num"><span>${hm(m.t)}${m.p?'<br>'+p$(m.p,t.sym):''}</span><input data-note="${i}" aria-label="${hm(m.t)} 생각 수정" value="${esc(m.x)}"></div>`).join('')}
-  <div class="jrow"><input class="f" data-x="note" aria-label="지금 드는 생각" placeholder="지금 드는 생각" autocomplete="off" value="${esc(x.note)}"><button type="button" class="jb" data-a="note">추가</button></div>
-  <div class="aib" data-ai role="status"${x.ai?'':' hidden'}>${aiH(x.ai)}</div>
-  <div class="jrow"><button type="button" class="jb" data-a="ai"${x.busy?' disabled':''}>AI에게 지금 상황 묻기</button><button type="button" class="jb go" data-a="end">${x.end?'접기':'거래 끝내기'}</button></div>
-  <div${x.end?'':' hidden'}><div class="jrow"><label class="f">청산가<input data-x="exit" inputmode="decimal" autocomplete="off" value="${esc(x.exit)}"></label><button type="button" class="jb" data-a="px">현재가</button></div>
-  <div class="tg" role="group" aria-label="어떻게 끝났나">${HOW.map(h=>`<button type="button" data-h="${h}" aria-pressed="${x.how===h}">${h}</button>`).join('')}</div>
-  <input data-x="rev" aria-label="돌아보기 한 줄" placeholder="돌아보기 한 줄 (안 써도 됨)" autocomplete="off" value="${esc(x.rev)}">
-  <div class="jrow"><button type="button" class="jb go f" data-a="close">결과 저장</button><button type="button" class="jb tx" data-a="del">기록 삭제</button></div></div></div>`; }).join(''); live(); }
+  <div${x.end?'':' hidden'}><div class="jrow"><input class="f" data-x="exit" aria-label="청산가" placeholder="청산가" inputmode="decimal" autocomplete="off" value="${esc(x.exit)}"><button type="button" class="jb" data-a="px">현재가</button><span class="tg" style="margin:0" role="group" aria-label="어떻게 끝났나">${HOW.map(h=>`<button type="button" data-h="${h}" aria-pressed="${x.how===h}">${h}</button>`).join('')}</span></div>
+  <div class="jrow"><input class="f" data-x="rev" aria-label="돌아보기 한 줄" placeholder="돌아보기 (선택)" autocomplete="off" value="${esc(x.rev)}"><button type="button" class="jb go" data-a="close">결과 저장</button><button type="button" class="jb tx" data-a="del">삭제</button></div></div>
+  ${t.notes.map((m,i)=>`<div class="nt num"><span>${hm(m.t)}${m.p?' '+p$(m.p,t.sym):''}</span><input data-note="${i}" aria-label="${hm(m.t)} 생각 수정" value="${esc(m.x)}"></div>`).join('')}
+  <div class="jrow"><input class="f" data-x="note" aria-label="지금 드는 생각" placeholder="지금 드는 생각" autocomplete="off" value="${esc(x.note)}"><button type="button" class="jb" data-a="note">추가</button><button type="button" class="jb" data-a="ai"${x.busy?' disabled':''}>AI에게 묻기</button></div>
+  <div class="aib" data-ai role="status"${x.ai?'':' hidden'}>${aiH(x.ai)}</div></div>`; }).join(''); live(); }
 function live(){ for(const e of $('j-open').children){ const t=byId(e.dataset.id), p=t&&price(t.sym), o=e.querySelector('[data-live]'); if(!p) continue; const v=pnl(t,p); o.textContent=pct(v); o.className='val num '+col(v); }
   const s=dr().sym||'ETH', p=price(s)||C[s]?.px; $('j-now').textContent=p?`현재가 ${p$(p,s)}`:'현재가'; }
 $('j-open').addEventListener('input',e=>{ const id=e.target.closest('.it').dataset.id, k=e.target.dataset.x; if(k) X[id][k]=e.target.value; });
@@ -805,7 +814,7 @@ $('j-list').addEventListener('click',e=>{ if(e.target.closest('[data-more]')){ m
 function stats(){ const a=closed(); if(!a.length) return null; const m=x=>x.length?x.reduce((s,t)=>s+pnl(t),0)/x.length:null, wr=x=>x.length?x.filter(t=>pnl(t)>0).length/x.length*100:null, r=x=>({n:x.length,wr:wr(x),avg:m(x),u:x.some(t=>t.qty)?x.reduce((s,t)=>s+(net(t)||0),0):null});
   const days={}; for(const t of [...D.trades].sort((x,y)=>x.t0-y.t0)) (days[dk(t.t0)]=days[dk(t.t0)]||[]).push(t);
   const o5=new Set(Object.values(days).flatMap(d=>d.slice(LIM))), rows=[['전체',r(a)]];
-  for(const y of T2) rows.push([y.length===1?y+' (종류 없음)':y,r(a.filter(t=>t.type===y))]);
+  for(const y of T2) rows.push([y,r(a.filter(t=>t.type===y))]);
   const hd=(l,x,y)=>rows.push([l,r(a.filter(t=>t.qty&&t.t1-t.t0>=x*6e4&&t.t1-t.t0<y*6e4))]); hd('15분 안에 끝냄',0,15); hd('15분~4시간',15,240); hd('4시간 이상',240,1e12);
   rows.push(['하루 5번째까지',r(a.filter(t=>!o5.has(t)))],['6번째부터',r(a.filter(t=>o5.has(t)))],['손실 30분 안에 재진입',r(a.filter(t=>a.some(p=>p!==t&&pnl(p)<0&&t.t0>=p.t1&&t.t0-p.t1<1800000)))],['손절 없이 진입',r(a.filter(t=>!t.stop&&!t.src))],['그냥 느낌',r(a.filter(t=>t.tags.includes('그냥 느낌')))]);
   const w=a.filter(t=>pnl(t)>0), l=a.filter(t=>pnl(t)<0);
@@ -854,7 +863,7 @@ function readPos(r,mk){ const ok=x=>{ const v=n(x); return v&&mk&&Math.abs(v/mk-
   if(p.entry&&+r.pnl&&Math.abs(px/p.entry-1)>0.0003) s=Math.sign(+r.pnl)*Math.sign(px-p.entry);
   else if(!s&&p.entry&&p.stop) s=Math.sign(p.entry-p.stop);
   const st=s>0?{'돌파':'돌파','눌림':'눌림','추격':'추격'}[r.style]:{'이탈':'이탈','되돌림':'되돌림','추격':'추격'}[r.style];
-  p.s=s; p.type=s&&st?`${st} ${s>0?'롱':'숏'}`:''; return p; }
+  p.s=s; p.type=s?(st?st+' ':'')+(s>0?'롱':'숏'):''; return p; }
 async function photo(f){ const st=$('j-pst'), b=$('j-photo'), say=m=>{ st.hidden=!m; st.textContent=m; }; if(b.disabled) return; b.disabled=true; clearTimeout(aiT); const run=++aiRun; $('j-ask').disabled=true; say('사진을 읽고 차트를 보는 중…');
   try{ const img=await shrink(f).catch(()=>{ throw '사진을 열지 못했습니다. 스크린샷 파일로 다시 올려 주세요.'; });
     const mk=await market('ETH').catch(()=>{ throw '시세를 불러오지 못했습니다. 잠시 뒤 다시 올려 주세요.'; }), now=price('ETH')||C.ETH.px, op=D.trades.filter(t=>!t.exit&&t.sym==='ETH');
@@ -891,7 +900,7 @@ ${op.map(tTxt).join('\n')||'없음'}
     const same=p.entry&&op.find(t=>Math.abs(t.entry/p.entry-1)<0.0005&&(!p.s||dir(t)===p.s));
     if(same){ if(p.stop) same.stop=p.stop; if(p.target) same.target=p.target; (X[same.id]=X[same.id]||{}).ai=txt; save(); drawOpen(); say(''); toast('적어 둔 거래에 반영했습니다'); [...$('j-open').children].find(e=>e.dataset.id===same.id).querySelector('[data-ai]').scrollIntoView({block:'center'}); return; }
     if(r.has_position){ D.draft={sym:'ETH',type:p.type||'',entry:p.entry?String(p.entry):'',stop:p.stop?String(p.stop):'',target:p.target?String(p.target):'',tags:dr().tags||[],why:dr().why||''}; save(); fillForm(); aiSig=sig(formT()); }
-    $('j-ai').hidden=false; $('j-ai').innerHTML=aiH(txt); say(''); $('j-newd').open=true; $('j-newd').parentNode.scrollIntoView({block:'start'}); toast(!r.has_position?'포지션이 안 보여 조언만 적었습니다':p.type&&p.entry?'값을 확인하고 진입 기록을 누르세요':'못 읽은 칸이 있습니다. 채워 주세요');
+    $('j-ai').hidden=false; $('j-ai').innerHTML=aiH(txt); say(''); $('j-newd').parentNode.scrollIntoView({block:'start'}); toast(!r.has_position?'포지션이 안 보여 조언만 적었습니다':p.type&&p.entry?'값을 확인하고 진입 기록을 누르세요':'못 읽은 칸이 있습니다. 채워 주세요');
   }catch(e){ say(typeof e==='string'?e:'사진 분석에 실패했습니다. 다시 올려 주세요.'); } finally{ b.disabled=false; if(run===aiRun) $('j-ask').disabled=false; } }
 $('j-photo').onclick=()=>{ if(!getKey()){ $('j-pst').hidden=false; $('j-pst').textContent='사진을 읽으려면 AI 키가 필요합니다. 맨 아래 "AI 연결 · 백업"에서 무료 키를 넣어 주세요.'; $('j-set').open=true; return; } $('j-pic').click(); };
 $('j-pic').onchange=e=>{ const f=e.target.files[0]; e.target.value=''; if(f) photo(f); };
@@ -905,7 +914,7 @@ $('j-copy').onclick=async()=>{ if(!closed().length){ toast('아직 끝낸 거래
 
 /* 키 · 백업 */
 const drawKey=()=>{ const k=getKey(); $('j-ks').textContent=k?'AI 켜짐':'AI 꺼짐'; $('j-key').placeholder=k?'저장됨':'여기에 붙여넣기'; };
-$('j-ksave').onclick=()=>{ const v=$('j-key').value.trim(); if(!v){ toast('키를 붙여넣어 주세요'); return; } try{ localStorage.setItem(AK,v); $('j-key').value=''; toast('키 저장됨'); }catch(e){ toast('저장 실패'); } drawKey(); };
+$('j-ksave').onclick=()=>{ const v=$('j-key').value.trim(); if(!v){ toast('키를 붙여넣어 주세요'); return; } try{ localStorage.setItem(AK,v); $('j-key').value=''; $('j-pst').hidden=true; toast('키 저장됨'); }catch(e){ toast('저장 실패'); } drawKey(); };
 $('j-kdel').onclick=()=>{ try{ localStorage.removeItem(AK); }catch(e){} drawKey(); toast('키를 지웠습니다'); };
 $('j-exp').onclick=()=>{ const a=document.createElement('a'), u=URL.createObjectURL(new Blob([JSON.stringify({trades:D.trades,views:D.views},null,1)],{type:'application/json'})); a.href=u; a.download=`매매일지_${dk(Date.now())}.json`; a.click(); setTimeout(()=>URL.revokeObjectURL(u),5000); };
 $('j-impb').onclick=()=>$('j-imp').click();
@@ -931,6 +940,14 @@ $('j-bnf').onchange=async e=>{ const f=e.target.files[0], s=$('j-bns'); e.target
   try{ const {out,rows}=await readPdf(f); if(!out.length) throw '바이낸스 선물 Position History PDF가 아닙니다.'; const r=merge(out); if(!save()) throw '저장 공간이 부족해 넣지 못했습니다.'; drawAll();
     s.textContent=`${out.length}건 읽음. 새로 넣음 ${r.add}건${r.upd?`, 직접 적은 거래와 합침 ${r.upd}건`:''}${r.dup?`, 이미 있음 ${r.dup}건`:''}${rows>out.length?`. ${rows-out.length}건은 아직 안 끝났거나 읽지 못해 뺐습니다`:''}`; }
   catch(x){ s.textContent=typeof x==='string'?x:'PDF를 읽지 못했습니다. 바이낸스에서 다시 받아 주세요.'; } $('j-bn').disabled=false; };
+
+/* 새 버전 확인: 폰이 예전 화면을 붙잡고 있으면 최신으로 바꿈 */
+const VER='2612250117'; let verT=0;
+async function fresh(first){ if(Date.now()-verT<60000||!/^http/.test(location.protocol)) return; verT=Date.now();
+  try{ const h=await (await fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'})).text(), v=/const VER='(\d+)'/.exec(h)?.[1]; if(!v||+v<=+VER) return;
+    const go=()=>location.replace(location.pathname+'?v='+v+(location.hash||'')); if(first&&new URLSearchParams(location.search).get('v')!==v&&!/INPUT|SELECT/.test(document.activeElement?.tagName)) return go();
+    if($('j-upd')) return; const b=document.createElement('button'); b.id='j-upd'; b.type='button'; b.className='jb go'; b.style.cssText='position:fixed;left:50%;bottom:72px;transform:translateX(-50%);z-index:9;box-shadow:0 4px 16px rgba(0,0,0,.5)'; b.textContent='새 버전으로 바꾸기'; b.onclick=go; document.body.append(b); }catch(e){} }
+fresh(true); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) fresh(false); });
 
 /* 탭 */
 function drawAll(){ drawCount(); drawOpen(); drawList(); drawStat(); coach(); }
