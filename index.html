@@ -203,8 +203,8 @@ details[open] summary::before{content:"접기 ▴"}
 #jr .h .jb{min-height:36px}
 #jr .jt{font-size:15px;white-space:nowrap}
 #jr .jrow{gap:6px;margin-top:6px;flex-wrap:nowrap}#jr .jrow.wr{flex-wrap:wrap}#jr .jrow>input.f{width:0}
-.j4{display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr;gap:5px;margin-top:6px;align-items:end}
-#jr .j4 input,#jr .j4 select{padding:4px 6px}
+.j4{display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr;gap:4px;margin-top:6px;align-items:end}
+#jr .j4 input,#jr .j4 select{padding:4px 5px;font-size:14px;letter-spacing:-.2px}
 .swr{display:flex;align-items:center;gap:6px}.swr .stopw{flex:1}.swr .stopw:empty{display:none}.swr .jb{margin-top:6px}
 #jr .stopw{margin-top:6px;font-size:12px;line-height:1.35}
 #jr .tg{gap:5px;margin:6px 0 0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
@@ -942,7 +942,7 @@ $('j-bnf').onchange=async e=>{ const f=e.target.files[0], s=$('j-bns'); e.target
   catch(x){ s.textContent=typeof x==='string'?x:'PDF를 읽지 못했습니다. 바이낸스에서 다시 받아 주세요.'; } $('j-bn').disabled=false; };
 
 /* 새 버전 확인: 폰이 예전 화면을 붙잡고 있으면 최신으로 바꿈 */
-const VER='2612250117'; let verT=0;
+const VER='2612250118'; let verT=0;
 async function fresh(first){ if(Date.now()-verT<60000||!/^http/.test(location.protocol)) return; verT=Date.now();
   try{ const h=await (await fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'})).text(), v=/const VER='(\d+)'/.exec(h)?.[1]; if(!v||+v<=+VER) return;
     const go=()=>location.replace(location.pathname+'?v='+v+(location.hash||'')); if(first&&new URLSearchParams(location.search).get('v')!==v&&!/INPUT|SELECT/.test(document.activeElement?.tagName)) return go();
