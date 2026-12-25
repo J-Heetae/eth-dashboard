@@ -220,6 +220,7 @@ details[open] summary::before{content:"접기 ▴"}
 .vrow{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut)}#jr .vrow .tg button{min-width:36px;padding:0}#jr .vrow .tg button[aria-pressed=true]{background:rgba(255,77,79,.22);color:#ff8b8d;border-color:transparent}
 .tipx{margin-top:6px;font-size:12px;line-height:1.4;color:#ffb08a}.cntc .now.hot{color:#ff7476;font-weight:700}
 .rl{margin:4px 0 0;padding-left:20px;font-size:13px;line-height:1.5}.rl li{margin:3px 0}
+.lg .ok{color:var(--up)}.lg .no{color:#ff8b8d}.lg .rl{margin-top:2px}
 #jr .val small{font-size:12px;font-weight:500}
 .jl .lv{font-size:11px;color:var(--mut);white-space:nowrap}.jl .pc{font-size:12px}.jl summary b{min-width:42px;text-align:right}.vb{font-size:11px;font-weight:700;color:#ff8b8d;background:rgba(255,77,79,.15);border-radius:5px;padding:1px 5px;white-space:nowrap}
 #jr .vst{position:relative;padding:6px 10px}
@@ -242,6 +243,11 @@ details[open] summary::before{content:"접기 ▴"}
   <div class="it cntc"><span class="jt num">오늘 <span id="j-n">0</span>/5</span><span class="cnt" id="j-dots" aria-hidden="true"></span><span class="now" id="j-nmsg"></span></div>
 
   <div id="j-open"></div>
+
+  <div class="it" id="j-log" hidden><details class="fold" open><summary><span>Claude 기록</span><span class="vs num" id="j-logs"></span></summary>
+    <div id="j-logl"></div>
+    <div class="meta" style="margin-top:8px">Claude와 나눈 거래 판정과 조언입니다. 링크를 아는 누구나 볼 수 있어 금액은 빼고 %와 배수, 가격만 적습니다. 위아래의 내 일지와는 따로이고, 횟수와 손익 계산에 들어가지 않습니다.</div>
+  </details></div>
 
   <div class="it"><div id="j-newd">
     <div class="h"><span class="jt">새 거래</span><button type="button" class="jb num" id="j-now">현재가</button><button type="button" class="jb go" id="j-photo">사진으로 채우기</button><input type="file" id="j-pic" accept="image/*" hidden></div>
@@ -1173,8 +1179,24 @@ $('top-loss').onclick=()=>{ history.replaceState(null,'','#journal'); tab(true);
 setInterval(()=>{ if(!document.hidden) drawTop(); },1000);
 fx(); setInterval(fx,30000); document.addEventListener('visibilitychange',fx);
 
+/* Claude 기록: 저장소의 journal.json을 읽어 보여주기만 함. D(내 일지)와 localStorage는 건드리지 않음 */
+let logT=0;
+const logAt=x=>{ const t=typeof x==='number'?x:Date.parse(x); return t?`${kst(t,{month:'numeric',day:'numeric'})} ${hm(t)}`:''; };
+function logUp(u){ const ru=(Array.isArray(u.rules)?u.rules:[]).map(Number).filter(k=>k>=1&&k<=8), ad=Array.isArray(u.advice)?u.advice:[];
+  return `<p><span class="t-mut">${logAt(u.at)}</span>${u.verdict?` <b class="${u.verdict==='통과'?'ok':'no'}">${esc(u.verdict)}${ru.length?` (룰 ${ru.join(', ')})`:''}</b>`:''}${n(u.stop)?` · 손절 ${p$(n(u.stop),'ETH')}`:''}</p>${u.text?`<p>${esc(u.text)}</p>`:''}${ad.length?`<p><b>조언</b></p><ul class="rl">${ad.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}`; }
+function drawLog(d){ const a=(Array.isArray(d?.entries)?d.entries:[]).filter(e=>e&&e.id&&e.title).map(e=>({...e,updates:(Array.isArray(e.updates)?e.updates:[]).filter(Boolean).sort((x,y)=>Date.parse(y.at)-Date.parse(x.at))})).sort((x,y)=>String(y.date).localeCompare(String(x.date)));
+  const was=new Map([...$('j-logl').querySelectorAll('details')].map(e=>[e.dataset.id,e.open])), last=Math.max(...a.flatMap(e=>e.updates.map(u=>Date.parse(u.at)||0)),0);
+  $('j-log').hidden=!a.length; $('j-logs').textContent=last?`${logAt(last)} 기준`:'';
+  $('j-logl').innerHTML=a.map((e,i)=>{ const v=e.updates[0], ho=/보유/.test(e.status||''), R=Number.isFinite(e.result)?e.result:null;
+    return `<details class="jl lg num" data-id="${esc(e.id)}"${was.get(String(e.id))??i===0?' open':''}><summary><span class="t-mut">${esc(String(e.date||'').slice(5).replace('-','/'))}</span><span class="a">${esc(e.title)}${e.status?` · ${esc(e.status)}`:''}</span>${v?.verdict&&v.verdict!=='통과'?`<span class="vb">${esc(v.verdict)}</span>`:''}${R!=null&&!ho?`<b class="${col(R)}">${pct(R,1)}</b>`:''}</summary>
+  <div class="jd">${n(e.entry)?`<p>진입 ${p$(n(e.entry),'ETH')}${n(e.exit)?` → 청산 ${p$(n(e.exit),'ETH')}`:''}${R!=null?` · 지갑 대비 ${pct(R,1)}`:''}</p>`:''}${e.why?`<p>이유: ${esc(e.why)}</p>`:''}${e.updates.map(logUp).join('')}</div></details>`; }).join(''); }
+/* 못 받으면 이미 그려 둔 내용을 그대로 두고 다음에 다시 시도 */
+async function pullLog(){ if(document.hidden||$('jr').hidden||Date.now()-logT<30000) return; logT=Date.now();
+  try{ const r=await fetch('journal.json?t='+Date.now(),{cache:'no-store'}); if(!r.ok) throw r.status; drawLog(await r.json()); }catch(e){ logT=0; } }
+document.addEventListener('visibilitychange',pullLog);
+
 /* 새 버전 확인: 폰이 예전 화면을 붙잡고 있으면 최신으로 바꿈 */
-const VER='2612251200'; let verT=0;
+const VER='2612252300'; let verT=0;
 async function fresh(first){ if(Date.now()-verT<60000||!/^http/.test(location.protocol)) return; verT=Date.now();
   try{ const h=await (await fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'})).text(), v=/const VER='(\d+)'/.exec(h)?.[1]; if(!v||+v<=+VER) return;
     /* 주소는 그대로 두고 저장된 예전 화면만 새로 받아 다시 엶 */
@@ -1186,7 +1208,7 @@ fresh(true); document.addEventListener('visibilitychange',()=>{ if(!document.hid
 
 /* 탭 */
 function drawAll(){ drawMoney(); drawCount(); drawOpen(); drawList(); drawStat(); coach(); }
-function tab(j){ document.body.classList.toggle('jm',j); $('jr').hidden=!j; $('sigs').hidden=j; $('tb-s').setAttribute('aria-selected',!j); $('tb-j').setAttribute('aria-selected',j); scrollTo(0,0); if(j){ boot(); if($('j-view').hidden) judge(false); chart(dr().sym||'ETH').then(()=>{coach();live();}).catch(()=>{}); live(); } }
+function tab(j){ document.body.classList.toggle('jm',j); $('jr').hidden=!j; $('sigs').hidden=j; $('tb-s').setAttribute('aria-selected',!j); $('tb-j').setAttribute('aria-selected',j); scrollTo(0,0); if(j){ boot(); pullLog(); if($('j-view').hidden) judge(false); chart(dr().sym||'ETH').then(()=>{coach();live();}).catch(()=>{}); live(); } }
 $('tb-s').onclick=()=>{ history.replaceState(null,'',location.pathname+location.search); tab(false); };
 $('tb-j').onclick=()=>{ history.replaceState(null,'','#journal'); tab(true); };
 /* 기준 금액 링크: #set=누적손익,지갑,기준시각(ms). # 뒤는 서버로 전송되지 않음 */
