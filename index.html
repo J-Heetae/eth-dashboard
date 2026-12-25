@@ -48,7 +48,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Geist,-apple-s
 </style>
 <header class="top">
   <button type="button" id="top-loss" hidden aria-label="지금까지 손익, 눌러서 돈 설정 열기"></button>
-  <div class="tabs" role="tablist"><button type="button" role="tab" id="tb-s" aria-selected="true" aria-controls="sigs">시장 신호</button><button type="button" role="tab" id="tb-j" aria-selected="false" aria-controls="jr">매매 일지</button></div>
+  <div class="tabs" role="tablist"><button type="button" role="tab" id="tb-s" aria-selected="true" aria-controls="sigs">시장 신호</button><button type="button" role="tab" id="tb-j" aria-selected="false" aria-controls="jr">매매 일지</button><button type="button" role="tab" id="tb-b" aria-selected="false" aria-controls="bo">추세선 돌파</button></div>
   <div class="verdict"><span class="vbig" id="vbig">신호 모으는 중</span><span class="vsc num" id="vsc"></span></div>
   <div class="bar"><span class="pin" id="pin"></span></div>
   <div class="ends"><span>숏 쪽</span><span>중립</span><span>롱 쪽</span></div>
@@ -281,6 +281,64 @@ details[open] summary::before{content:"접기 ▴"}
     <div class="jrow"><button type="button" class="jb" id="j-exp">백업 파일 저장</button><button type="button" class="jb" id="j-impb">백업 불러오기</button><input type="file" id="j-imp" accept=".json,application/json,text/plain,application/octet-stream" hidden></div>
   </details></div>
   <p class="foot">하루는 오전 6시에 바뀝니다(새벽 거래는 전날로 셈). 수익률(%)은 레버리지와 수수료를 넣지 않은 가격 변화율입니다. 바이낸스에서 가져온 거래의 순손익은 시장가 수수료 왕복 0.1%로 추정해 뺀 값이고(실제 비용이 들어 있는 기록은 그 값) 펀딩비는 빠져 있습니다. 바이낸스 PDF에는 배수가 없어 내가 쓰는 배수로 추정합니다. PDF는 이 기기 안에서만 읽고 어디에도 보내지 않습니다. AI 의견은 차트와 이 대시보드 지표만 보고 하는 말이며 뉴스는 모릅니다. 틀릴 수 있고 투자 조언이 아닙니다.</p>
+</main>
+
+<style>
+#bo .it{margin-top:8px;padding:10px 12px}
+#bo .jt{font-size:15px}
+#bo .seg{margin:0}
+.bst{border-top:1px solid var(--line);margin-top:9px;padding-top:9px}
+.bst .nm{flex:none;width:58px;white-space:nowrap}.bst .hd{flex:1;font-weight:700}
+.bck{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:4px;font-size:12px;color:var(--mut)}
+.bck .y{color:var(--up)}.bck .n{color:#ff8b8d}
+.blv{display:grid;grid-template-columns:1fr 1fr 1.1fr 1.2fr;gap:6px;margin-top:8px}
+.blv span{white-space:nowrap;display:block;font-size:11px;color:var(--mut)}.blv b{font-size:14px;white-space:nowrap}
+#bo-ch svg{display:block;width:100%;height:auto;margin-top:8px}
+#bo-ch text{font-size:11px;fill:var(--mut);font-variant-numeric:tabular-nums}
+#bo .tb{font-size:13px}#bo .tb td,#bo .tb th{padding:6px 3px}
+#bo .co{margin-top:6px}
+@media (max-width:380px){.tabs button{padding:0 10px}}
+</style>
+<main id="bo" hidden>
+  <div class="it">
+    <div class="h"><span class="jt">지금 신호</span><span class="x num" id="bo-t" role="status">불러오는 중…</span></div>
+    <div id="bo-now"></div>
+  </div>
+  <div class="it">
+    <div class="h"><span class="jt">차트</span><div class="seg" id="bo-seg"><button type="button" data-k="4h" aria-pressed="true">4시간봉</button><button type="button" data-k="1h" aria-pressed="false">1시간봉</button></div></div>
+    <div id="bo-ch"></div>
+    <div class="meta" id="bo-cn"></div>
+  </div>
+  <div class="it">
+    <div class="h"><span class="jt">매매법</span></div>
+    <ol class="rl">
+      <li>앞뒤 5개 봉보다 높은 고점 두 개를 이어 하락 추세선을 긋는다.</li>
+      <li>종가가 선 위에서 양봉으로 끝나고, 거래량이 직전 20봉 평균의 1.5배 이상이면 신호다. 마감 전에는 신호가 아니다.</li>
+      <li>다음 봉 시가에 산다. 시가가 3% 넘게 뛰었거나 손절폭이 8%를 넘으면 건너뛴다.</li>
+      <li>손절은 돌파한 봉의 저가. 진입과 동시에 건다.</li>
+      <li>손절폭의 2배 오르면 절반을 팔고, 손절을 매수가로 올린다.</li>
+      <li>나머지는 저점 두 개를 이은 상승 추세선이 종가로 깨지면 다음 봉 시가에 판다.</li>
+    </ol>
+    <div class="meta">여기에 "현재가가 72시간 전보다 높을 때만 롱"을 더해 판정합니다.</div>
+  </div>
+  <div class="it">
+    <div class="h"><span class="jt">과거 검증</span><span class="x">2020-01 ~ 2026-12-23</span></div>
+    <table class="tb num"><thead><tr><th>봉</th><th>거래</th><th>승률</th><th>거래당 평균</th><th>최대 낙폭</th><th>최대 연패</th></tr></thead><tbody>
+      <tr><td>4시간</td><td>71</td><td>45%</td><td class="t-up">+0.36R</td><td>−13%</td><td>8</td></tr>
+      <tr><td>1시간</td><td>254</td><td>42%</td><td class="t-up">+0.26R</td><td>−26%</td><td>8</td></tr>
+      <tr><td>15분</td><td>861</td><td>35%</td><td class="t-dn">−0.08R</td><td>−84%</td><td>16</td></tr>
+      <tr><td>일봉</td><td>3</td><td colspan="4" class="t-mut">거래가 적어 판단 불가</td></tr>
+    </tbody></table>
+    <div class="meta">1R은 손절 한 번에 잃는 금액. 최대 낙폭은 한 번에 지갑의 2%를 걸고 규모를 5배 이하로 했을 때.</div>
+    <ul class="co">
+      <li class="w">아직 우위가 확인된 매매법이 아닙니다. 4시간봉과 1시간봉 모두 우연일 가능성을 배제하지 못했습니다.</li>
+      <li class="w">4시간봉 수익은 거의 2020~2022년에 났습니다. 2023년 이후 47건은 합쳐 약 +1R입니다.</li>
+      <li class="w">15분봉은 수수료를 빼면 손실이라 신호를 보여주지 않습니다.</li>
+      <li>절반 익절은 4시간봉 승률을 38%에서 45%로 올렸지만, 거래당 평균은 +0.37R과 +0.36R로 같았습니다.</li>
+    </ul>
+    <div class="meta">바이낸스 ETHUSDT 선물 기준. 수수료(편도 0.05%)와 펀딩비 포함, 슬리피지 제외. 매매법 출처는 인스타그램 wall__mag 게시물(미국 주식 일봉 기준)입니다.</div>
+  </div>
+  <p class="foot">신호는 이 화면을 열어 둔 동안에만 갱신되고 알림은 가지 않습니다. 손실 뒤 30분 대기, 하루 횟수, 연패 룰은 여기서 확인하지 않으니 매매 일지에서 보세요.</p>
 </main>
 
 <script>
@@ -1116,7 +1174,7 @@ setInterval(()=>{ if(!document.hidden) drawTop(); },1000);
 fx(); setInterval(fx,30000); document.addEventListener('visibilitychange',fx);
 
 /* 새 버전 확인: 폰이 예전 화면을 붙잡고 있으면 최신으로 바꿈 */
-const VER='2612250213'; let verT=0;
+const VER='2612251200'; let verT=0;
 async function fresh(first){ if(Date.now()-verT<60000||!/^http/.test(location.protocol)) return; verT=Date.now();
   try{ const h=await (await fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'})).text(), v=/const VER='(\d+)'/.exec(h)?.[1]; if(!v||+v<=+VER) return;
     /* 주소는 그대로 두고 저장된 예전 화면만 새로 받아 다시 엶 */
@@ -1141,6 +1199,117 @@ let curDay=dk(Date.now());
 setInterval(()=>{ if($('jr').hidden) return; live(); tick(); if(dk(Date.now())!==curDay){ curDay=dk(Date.now()); drawViews(); drawCount(); } },1000);
 setInterval(()=>{ if(!$('jr').hidden&&!document.hidden) chart(dr().sym||'ETH').then(coach).catch(()=>{}); },60000);
 fillForm(); drawViews(); drawAll(); drawKey(); preset(); tab(location.hash==='#journal');
+}
+/* ===== 추세선 돌파 탭 ===== */
+{
+/* BO-CORE: 봉 배열 [시작시각,시,고,저,종,거래량]만 받는 순수 계산. 마지막 봉은 진행 중일 수 있음 */
+const HR={'4h':4,'1h':1};
+function scan(b){
+  const n=b.length, piv=(p,f,s)=>{ for(let q=p-5;q<=p+5;q++) if(q!==p&&!(s*b[p][f]>s*b[q][f])) return false; return true; };
+  let hi=[], lo=[]; const out=[];
+  for(let i=0;i<n;i++){
+    if(i>=10){ if(piv(i-5,2,1)) hi=[...hi,i-5].slice(-2); if(piv(i-5,3,-1)) lo=[...lo,i-5].slice(-2); }
+    const r={hi,lo,res:null,prev:null,sup:null,vr:null};
+    if(hi.length===2&&b[hi[1]][2]<b[hi[0]][2]){ const k=(b[hi[1]][2]-b[hi[0]][2])/(hi[1]-hi[0]); r.res=b[hi[1]][2]+k*(i-hi[1]); r.prev=r.res-k; }
+    if(lo.length===2&&b[lo[1]][3]>b[lo[0]][3]){ const k=(b[lo[1]][3]-b[lo[0]][3])/(lo[1]-lo[0]); r.sup=b[lo[1]][3]+k*(i-lo[1]); }
+    if(i>=20){ let v=0; for(let q=i-20;q<i;q++) v+=b[q][5]; r.vr=b[i][5]/(v/20); }
+    r.under=r.res!=null&&i>0&&b[i-1][4]<=r.prev;
+    r.above=r.res!=null&&b[i][4]>r.res; r.bull=b[i][4]>b[i][1]; r.vol=r.vr!=null&&r.vr>=1.5;
+    r.sig=r.under&&r.above&&r.bull&&r.vol;
+    out.push(r);
+  }
+  return out;
+}
+/* 마감된 신호마다 규칙대로 샀다고 치고 따라감. 한 봉 안에서 손절과 목표가 겹치면 손절이 먼저라고 봄 */
+function follow(b,s,hrs,open){
+  const N=72/hrs, T=[], last=b.length-1, done=open?last-1:last; let free=0;
+  for(let i=0;i<=done;i++){
+    if(!s[i].sig||i<free||i+1>last) continue;
+    const e=b[i+1][1], st=b[i][3], o={i,e,st,risk:(e-st)/e};
+    o.skip=e>b[i][4]*1.03?'시가가 3% 넘게 뜀':st>=e?'시가가 이미 손절가 아래':o.risk>.08?'손절폭이 8%를 넘음':i+1<N?'72시간 전 가격 없음':e<=b[i+1-N][1]?'72시간 전보다 낮음':'';
+    T.push(o); if(o.skip) continue;
+    o.tp=e+2*(e-st); o.stop=st; o.half=false;
+    for(let m=i+1;m<=last;m++){
+      if(b[m][3]<=o.stop){ o.x=m; o.out=o.half?'절반 익절 뒤 본전 정리':'손절'; break; }
+      if(!o.half&&b[m][2]>=o.tp){ o.half=true; o.stop=e; }
+      if(m<=done&&s[m].sup!=null&&b[m][4]<s[m].sup){ o.x=m+1; o.out='상승 추세선 이탈'; if(m<last) o.xp=b[m+1][1]; break; }
+    }
+    free=o.x??1e9; 
+  }
+  return T;
+}
+/* BO-CORE-END */
+
+const B={'4h':[],'1h':[]}, NM={'4h':'4시간봉','1h':'1시간봉'};
+let on=false, up=0, kf='4h', wired=false, busy=false, full=0, err=false;
+const num=r=>r.slice(0,6).map(Number), at=t=>kst(t,{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
+const left=ms=>{ const m=Math.max(0,Math.ceil(ms/60000)); return m>=60?`${Math.floor(m/60)}시간 ${m%60}분`:`${m}분`; };
+function put(k,r){ const a=B[k], z=a.at(-1); if(!z||r[0]<z[0]) return true; if(r[0]===z[0]){ a[a.length-1]=r; return true; }
+  if(r[0]!==z[0]+HR[k]*36e5) return false; a.push(r); if(a.length>600) a.shift(); return true; }
+async function load(){ if(busy) return; busy=true;
+  try{ const [a,b]=await Promise.all(['4h','1h'].map(k=>J(`${F}/fapi/v1/klines?symbol=ETHUSDT&interval=${k}&limit=500`))); B['4h']=a.map(num); B['1h']=b.map(num); up=full=Date.now(); err=false; }
+  catch(e){ err=true; } finally{ busy=false; draw(); } }
+/* 웹소켓이 조용하면 REST로 마지막 봉만 다시 받음 */
+async function poll(){ if(busy) return; busy=true; let gap=false;
+  try{ const r=await Promise.all(['4h','1h'].map(k=>J(`${F}/fapi/v1/klines?symbol=ETHUSDT&interval=${k}&limit=3`))); ['4h','1h'].forEach((k,i)=>r[i].map(num).forEach(x=>{ if(!put(k,x)) gap=true; })); up=Date.now(); err=false; }
+  catch(e){ err=true; } finally{ busy=false; } if(gap) load(); else draw(); }
+function wire(){ if(wired) return; wired=true;
+  ws(F.replace('https://fapi','wss://fstream')+'/market/stream?streams=ethusdt@kline_4h/ethusdt@kline_1h', m=>{ const k=m.data&&m.data.k; if(!k||!B[k.i]||!B[k.i].length) return;
+    const z=B[k.i].at(-1)[0]; if(put(k.i,[k.t,+k.o,+k.h,+k.l,+k.c,+k.v])) up=Date.now(); else return load();
+    if(k.t>z) load(); /* 새 봉이 시작되면 직전 봉의 확정값을 다시 받음 */ }); }
+
+function state(k){
+  const b=B[k], h=HR[k], end=b.at(-1)[0]+h*36e5, open=Date.now()<end, s=scan(b), i=b.length-1, r=s[i], px=b[i][4], T=follow(b,s,h,open), t=T.at(-1), ago=b[i-72/h]?.[1], up72=ago!=null&&px>ago;
+  const o={b,s,i,r,px,end,ago,up72,t}, live=t&&!t.skip&&t.x==null;
+  if(!open) return {...o,hd:'새 봉을 기다리는 중',tx:'봉이 막 마감됐습니다. 다음 봉이 들어오면 판정합니다.',c:'t-mut'};
+  if(live&&t.i===i-1) return {...o,lv:t,nw:true,hd:'돌파 신호',c:'t-up',tx:`${at(b[t.i+1][0])} 마감으로 조건을 모두 채웠습니다. 현재가가 진입가보다 ${pct((px/t.e-1)*100)} 움직였습니다.`};
+  if(live) return {...o,lv:t,hd:'지난 신호 진행 중',c:'',tx:`${at(b[t.i+1][0])}에 나온 신호입니다. ${t.half?'절반 익절 뒤 손절이 진입가로 올라간 상태입니다.':'아직 목표와 손절 사이입니다.'} 지금 새로 들어갈 자리가 아닙니다.`};
+  if(t&&t.skip&&t.i===i-1) return {...o,hd:'돌파했지만 제외',c:'t-dn',tx:`${t.skip}. 진입하지 않는 신호입니다.`};
+  if(r.res==null) return {...o,hd:'추세선 없음',c:'t-mut',tx:r.hi.length<2?'고점 두 개가 아직 없습니다.':`최근 고점이 ${fmt(b[r.hi[0]][2])} → ${fmt(b[r.hi[1]][2])}로 낮아지지 않아 하락 추세선을 그을 수 없습니다.`};
+  if(!r.under) return {...o,hd:'이미 선 위',c:'t-mut',tx:`직전 봉이 이미 추세선(${fmt(r.prev)}) 위에서 끝나 새 돌파가 아닙니다.`};
+  const d=(r.res/px-1)*100;
+  if(!r.above) return {...o,hd:'돌파 대기',c:'',tx:`추세선 ${fmt(r.res)}까지 ${pct(d)} 남았습니다.`};
+  return {...o,hd:'돌파 시도 중 · 마감 전',c:'t-acc',tx:`추세선 ${fmt(r.res)} 위에 있습니다. ${left(end-Date.now())} 뒤 마감까지는 신호가 아닙니다.`};
+}
+const ck=(y,l,x)=>`<span><b class="${y?'y':'n'}">${y?'✓':'✕'}</b> ${l}${x?` ${x}`:''}</span>`;
+function row(k,o){ const r=o.r, t=o.lv;
+  return `<div class="bst"><div class="h"><span class="nm">${NM[k]}</span><span class="hd ${o.c}"${o.c==='t-acc'?' style="color:var(--acc)"':''}>${o.hd}</span><span class="x num">${o.end>Date.now()?`마감 ${left(o.end-Date.now())}`:''}</span></div>
+  <div class="now num">${o.tx}</div>
+  ${t?`<div class="blv num"><div><span>진입가</span><b>${fmt(t.e)}</b></div><div><span>손절${t.half?'(본전)':''}</span><b class="t-dn">${fmt(t.stop)}</b></div><div><span>절반 익절${t.half?' 완료':''}</span><b class="t-up">${fmt(t.tp)}</b></div><div>${o.nw?`<span>지갑 대비 규모</span><b>최대 ${fmt(Math.min(.02/(t.risk+.001),5))}배</b>`:`<span>진입 뒤</span><b>${pct((o.px/t.e-1)*100)}</b>`}</div></div>
+  ${o.nw?`<div class="meta num">손절폭 ${pct(-t.risk*100)}. 최대 규모는 손절에 걸렸을 때 수수료 포함 지갑의 약 2%를 잃는 크기입니다.</div>`:''}`
+  :`<div class="bck num">${ck(r.res!=null,'하락 추세선')}${ck(r.under&&r.above,'선 돌파')}${ck(r.bull,'양봉')}${ck(r.vol,'거래량',r.vr==null?'':`${r.vr.toFixed(1)}/1.5배`)}${ck(o.up72,'72시간 상승',o.ago==null?'':pct((o.px/o.ago-1)*100,1))}</div>`}</div>`; }
+function svg(o){
+  const {b,s,i,r}=o, n=60, a=Math.max(0,b.length-n), v=b.slice(a), W=360, Hh=200, R=62, w=(W-R)/n, t=o.lv, L=[], X=q=>(q-a+.5)*w;
+  const line=(p,f,c,nm)=>{ if(p.length<2) return; const k=(b[p[1]][f]-b[p[0]][f])/(p[1]-p[0]), q=Math.max(a,p[0]); L.push({x1:X(q),y1:b[p[0]][f]+k*(q-p[0]),x2:X(i),y2:b[p[0]][f]+k*(i-p[0]),c,nm,dots:p.filter(z=>z>=a).map(z=>[X(z),b[z][f]])}); };
+  if(r.res!=null) line(r.hi,2,'#6ea8fe'); if(r.sup!=null) line(r.lo,3,'#f5b942');
+  const H=t?[[t.e,'var(--ink)','진입'],[t.stop,'var(--dn)','손절'],[t.tp,'var(--up)','익절']].filter(h=>!(t.half&&h[2]==='진입')):[];
+  let mn=Math.min(...v.map(x=>x[3])), mx=Math.max(...v.map(x=>x[2])); const sp=mx-mn;
+  for(const y of [...H.map(h=>h[0]),...L.map(l=>l.y2)]) if(y>mn-sp*.6&&y<mx+sp*.6){ mn=Math.min(mn,y); mx=Math.max(mx,y); }
+  const Y=p=>8+(mx-p)/(mx-mn||1)*(Hh-26);
+  const used=[Y(o.px)], tag=(p,c,x)=>{ let y=Y(p); if(used.some(u=>Math.abs(u-y)<12)) return ''; used.push(y); return `<text x="${W-R+4}" y="${y+4}" style="fill:${c}">${x} ${p.toFixed(0)}</text>`; };
+  return `<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="ETHUSDT ${NM[kf]} 최근 ${v.length}개 봉, 현재가 ${fmt(o.px)}"><defs><clipPath id="bo-cp"><rect width="${W-R}" height="${Hh-14}"/></clipPath></defs><g clip-path="url(#bo-cp)">`+
+    v.map((x,j)=>{ const c=x[4]>=x[1]?'var(--up)':'var(--dn)', y=Y(Math.max(x[1],x[4])), cx=(j+.5)*w; return `<path d="M${cx.toFixed(1)} ${Y(x[2]).toFixed(1)}V${Y(x[3]).toFixed(1)}" stroke="${c}"/><rect x="${(cx-w*.35).toFixed(1)}" y="${y.toFixed(1)}" width="${(w*.7).toFixed(1)}" height="${Math.max(1,Y(Math.min(x[1],x[4]))-y).toFixed(1)}" fill="${c}"/>`; }).join('')+
+    H.map(h=>`<path d="M0 ${Y(h[0])}H${W-R}" stroke="${h[1]}" stroke-dasharray="3 3" opacity=".7"/>`).join('')+
+    L.map(l=>`<path d="M${l.x1} ${Y(l.y1)}L${l.x2} ${Y(l.y2)}" stroke="${l.c}" stroke-width="2"/>`+l.dots.map(d=>`<circle cx="${d[0]}" cy="${Y(d[1])}" r="3.5" fill="none" stroke="${l.c}" stroke-width="1.5"/>`).join('')).join('')+'</g>'+
+    `<text x="${W-R+4}" y="${Y(o.px)+4}" style="fill:var(--ink);font-weight:700">${fmt(o.px,1)}</text>`+H.map(h=>tag(...h)).join('')+
+    `<text x="0" y="${Hh-1}">${at(v[0][0])}</text><text x="${W-R}" y="${Hh-1}" text-anchor="end">${at(v.at(-1)[0])}</text></svg>`; }
+function draw(){ if(!on) return; const old=Date.now()-up>30000;
+  $('bo-t').textContent=!up?(err?'시세를 받지 못했습니다. 다시 시도하는 중':'불러오는 중…'):old?`연결 끊김 · ${kst(up,{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false})} 값`:`실시간 · ${kst(up,{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false})}`;
+  $('bo-t').className='x num'+(up&&!old?'':' t-dn');
+  if(!B['4h'].length||!B['1h'].length) return;
+  const o={'4h':state('4h'),'1h':state('1h')}; $('bo-now').innerHTML=row('4h',o['4h'])+row('1h',o['1h']);
+  const c=o[kf]; $('bo-ch').innerHTML=svg(c); const z=[]; if(c.r.res!=null) z.push('<span style="color:#6ea8fe">파란 선</span> 하락 추세선'); if(c.r.sup!=null) z.push('<span style="color:#f5b942">노란 선</span> 상승 추세선(매도 기준)');
+  const p=c.t&&!c.lv?c.t:null; $('bo-cn').innerHTML=z.join(' · ')+(p?`${z.length?'<br>':''}지난 신호 ${at(c.b[p.i+1]?.[0]??c.end)}: ${p.skip?`제외(${p.skip})`:p.out}`:''); }
+function show(j){ on=j; $('bo').hidden=!j; $('tb-b').setAttribute('aria-selected',j); if(!j) return;
+  document.body.classList.add('jm'); $('jr').hidden=$('sigs').hidden=true; $('tb-s').setAttribute('aria-selected',false); $('tb-j').setAttribute('aria-selected',false); scrollTo(0,0); wire(); if(Date.now()-up>15000) load(); else draw(); }
+$('tb-b').onclick=()=>{ history.replaceState(null,'','#breakout'); show(true); };
+for(const id of ['tb-s','tb-j','top-loss']) $(id).addEventListener('click',()=>show(false));
+$('bo-seg').onclick=e=>{ const k=e.target.dataset.k; if(!k) return; kf=k; for(const x of $('bo-seg').children) x.setAttribute('aria-pressed',x===e.target); draw(); };
+addEventListener('hashchange',()=>show(location.hash==='#breakout'));
+document.addEventListener('visibilitychange',()=>{ if(on&&!document.hidden) load(); });
+setInterval(()=>{ if(on&&!document.hidden) draw(); },1000);
+setInterval(()=>{ if(!on||document.hidden) return; if(!B['4h'].length||Date.now()-full>300000) load(); else if(Date.now()-up>8000) poll(); },5000);
+show(location.hash==='#breakout');
 }
 }
 </script>
