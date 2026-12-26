@@ -1357,7 +1357,7 @@ async function pullLog(){ if(document.hidden||$('jr').hidden||Date.now()-logT<30
 document.addEventListener('visibilitychange',pullLog);
 
 /* 새 버전 확인: 폰이 예전 화면을 붙잡고 있으면 최신으로 바꿈 */
-const VER='2612261700'; let verT=0; $('j-ver').textContent=`버전 ${VER}`;
+const VER='2612262030'; let verT=0; $('j-ver').textContent=`버전 ${VER}`;
 async function fresh(first){ if(Date.now()-verT<60000||!/^http/.test(location.protocol)) return; verT=Date.now();
   try{ const h=await (await fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'})).text(), v=/const VER='(\d+)'/.exec(h)?.[1]; if(!v||+v<=+VER) return;
     /* 주소는 그대로 두고 저장된 예전 화면만 새로 받아 다시 엶 */
@@ -1500,7 +1500,7 @@ show(RULES());
 const P0=Date.UTC(2026,11,26,5), WARM=100*864e5, Q=9e5;
 let on=false, b=null, up=0, full=0, busy=false, err=false, fd=[], lib=null; const open=new Set();
 const at=t=>kst(t,{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}), side=s=>s>0?'<span class="t-up">롱</span>':'<span class="t-dn">숏</span>', col=v=>v>0?'t-up':v<0?'t-dn':'';
-const engine=()=>lib||(lib=new Promise((ok,no)=>{ const s=document.createElement('script'); s.src='unger.js?v=2612261700'; s.onload=ok; s.onerror=()=>{ lib=null; s.remove(); no('engine'); }; document.head.append(s); }));
+const engine=()=>lib||(lib=new Promise((ok,no)=>{ const s=document.createElement('script'); s.src='unger.js?v=2612262030'; s.onload=ok; s.onerror=()=>{ lib=null; s.remove(); no('engine'); }; document.head.append(s); }));
 function put(r){ const n=b.t.length, t=+r[0]; if(t<b.t[n-1]) return true; const i=t===b.t[n-1]?n-1:t===b.t[n-1]+Q?n:-1; if(i<0) return false; 'tohlcv'.split('').forEach((k,j)=>b[k][i]=+r[j]); return true; }
 async function load(){ if(busy) return; busy=true;
   try{ await engine(); const s=Math.floor((P0-WARM)/864e5)*864e5, u=[]; for(let t=s;t<Date.now();t+=1500*Q) u.push(t);
@@ -1512,9 +1512,9 @@ async function load(){ if(busy) return; busy=true;
 async function poll(){ if(busy) return; busy=true; let gap=false;
   try{ for(const r of await J(`${F}/fapi/v1/klines?symbol=ETHUSDT&interval=15m&limit=4`)) if(!put(r)) gap=true; up=Date.now(); err=false; }catch(e){ err=true; } finally{ busy=false; } if(gap) load(); else draw(); }
 const fund=t=>fd.reduce((s,x)=>x[0]<=t?s+x[1]:s,0);
-function calc(){ const U=Unger, c=U.ctx(b), i=b.t.length-1; return { c, w7:{r:U.W7,...U.run(c,U.W7,{r6:1,from:P7,fund})}, up72:b.o[i]>b.o[i-288], ch:(b.o[i]/b.o[i-288]-1)*100, px:b.c[i], S:U.R.map(r=>({r,bt:U.BT[r.id],...U.run(c,r,{r6:1,from:P0,fund})})) }; }
+function calc(){ const U=Unger, c=U.ctx(b), i=b.t.length-1, w=U.run(c,U.W7,{r6:1,fund}); return { c, w7:{r:U.W7,...w,trades:w.trades.filter(t=>t.t>=P7)}, up72:b.o[i]>b.o[i-288], ch:(b.o[i]/b.o[i-288]-1)*100, px:b.c[i], S:U.R.map(r=>({r,bt:U.BT[r.id],...U.run(c,r,{r6:1,from:P0,fund})})) }; }
 /* 7일 돌파 모의 기록은 규칙을 정한 뒤 첫 4시간봉 마감부터 */
-const P7=Date.UTC(2026,11,26,8);
+const P7=Date.UTC(2026,11,26,8); /* 모의 기록만 여기서부터. 켜짐 여부는 다른 규칙처럼 그 전 신호도 본다 */
 const gain=(t,px)=>t.net??t.s*(px/t.e-1)-.001;
 function sum(S,px){ const T=S.flatMap(s=>s.trades), v=S.reduce((a,s)=>a+s.trades.reduce((q,t)=>q+Unger.lev(t.sl)*t.net,0)+(s.pos?Unger.lev(s.pos.d)*gain(s.pos,px):0),0)/S.length*100; return {n:T.length,w:T.filter(t=>t.net>0).length,v}; }
 const row=(a,x,m)=>`<div class="ur num"><b>${a}</b><span>${x}</span><div class="meta">${m}</div></div>`, none=t=>`<div class="now t-mut">${t}</div>`;
