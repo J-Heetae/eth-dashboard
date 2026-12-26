@@ -43,84 +43,84 @@ const bands = (a, n, k) => { const m = sma(a.c, n), s = sd(a.c, n); return { u: 
 
 /* sl 손절, tp 목표, eod 하루 끝 정리, max 최대 보유일, rev 반대 신호면 뒤집기, own 손절이 원문 값인지 */
 const R = [
- { id: 'c01', nm: '전날 고가·저가 돌파', k: '돌파', pub: '2022-02-05', src: CN + '2022/02/05/bitcoin-following-trends-has-never-been-easier/', mk: 'BTC', sl: .10, own: 0, rev: 1,
-   how: '전날 고가를 넘으면 롱, 전날 저가를 깨면 숏. 반대 신호에서 뒤집음', f: c => each(c, (o, i, y) => { o.bl[i] = c.d.h[y]; o.bs[i] = c.d.l[y]; }) },
- { id: 'c02', nm: '망설인 날 다음 돌파', k: '돌파', pub: '2022-03-06', src: CN + '2022/03/06/trend-following-on-altcoins/', mk: '알트 19종', sl: .04, own: 1, rev: 1,
-   how: '전날 몸통이 전체 폭의 50% 미만일 때만 전날 고가·저가 돌파를 따라감', f: c => each(c, (o, i, y) => { if (c.body[y] < .5) { o.bl[i] = c.d.h[y]; o.bs[i] = c.d.l[y]; } }) },
- { id: 'c03', nm: '볼린저 되돌림 + 강한 주', k: '되돌림', pub: '2022-06-18', src: CN + '2022/06/18/mean-reverting-work-bitcoin/', mk: 'BTC', sl: 'atr', own: 1, rev: 1, note: '밴드 길이는 원문에 없어 20으로 둠',
-   how: '지난주 몸통이 폭의 75%를 넘은 다음 주에만, 1시간봉 볼린저 하단 롱·상단 숏. 손절 5×ATR(10)',
+ { id: 'c01', nm: '어제 고점·저점 돌파', k: '돌파', pub: '2022-02-05', src: CN + '2022/02/05/bitcoin-following-trends-has-never-been-easier/', mk: 'BTC', sl: .10, own: 0, rev: 1,
+   how: '어제 고점을 넘으면 롱, 어제 저점을 깨면 숏', ex: '반대쪽 신호가 나오면 끝내고 반대로 들어감', f: c => each(c, (o, i, y) => { o.bl[i] = c.d.h[y]; o.bs[i] = c.d.l[y]; }) },
+ { id: 'c02', nm: '망설인 날 다음의 돌파', k: '돌파', pub: '2022-03-06', src: CN + '2022/03/06/trend-following-on-altcoins/', mk: '알트 19종', sl: .04, own: 1, rev: 1,
+   how: '어제 오르내리기만 하고 방향을 못 정했을 때만, 어제 고점을 넘으면 롱, 저점을 깨면 숏', ex: '반대쪽 신호가 나오면 끝내고 반대로 들어감', f: c => each(c, (o, i, y) => { if (c.body[y] < .5) { o.bl[i] = c.d.h[y]; o.bs[i] = c.d.l[y]; } }) },
+ { id: 'c03', nm: '강한 주 다음 주에 되받기', k: '되돌림', pub: '2022-06-18', src: CN + '2022/06/18/mean-reverting-work-bitcoin/', mk: 'BTC', sl: 'atr', own: 1, rev: 1, note: '평소 범위를 재는 봉 수는 원문에 없어 20개로 둠',
+   how: '지난주가 한 방향으로 세게 움직였을 때만, 1시간봉이 평소 범위 아래에서 끝나면 롱, 위에서 끝나면 숏', ex: '반대쪽 신호가 나오면 끝내고 반대로 들어감',
    f: c => { const a = c.tf(60), q = bands(a, 20, 2), A = atr(a, 10), w = c.w, o = book(c.n); o.sd = nan(c.n);
      return onClose(c, a, (o, i, k) => { const z = w.of[i] - 1; if (z < 0 || !(Math.abs(w.c[z] - w.o[z]) > .75 * (w.h[z] - w.l[z]))) return; o.sd[i] = 5 * A[k] / a.c[k]; if (a.c[k] <= q.d[k]) o.ml[i] = 1; else if (a.c[k] >= q.u[k]) o.ms[i] = 1; }, o); } },
- { id: 'c04', nm: '월말 매수 (25일~3일)', k: '시간', pub: '2022-07-16', src: CN + '2022/07/16/trading-on-bitcoins-monthly-bias/', mk: 'BTC·ETH', sl: .10, own: 0,
-   how: '매달 25일 0시(UTC)에 롱, 다음 달 3일 0시에 정리', f: c => each(c, (o, i, y, m) => { if (m) return; const d = new Date(c.b.t[i]).getUTCDate(); if (d === 25) o.ml[i] = 1; if (d === 3) o.cl[i] = 1; }) },
- { id: 'c06', nm: '75시간 채널 돌파', k: '돌파', pub: '2022-09-25', src: CN + '2022/09/25/donchian-channel-bitcoin-2/', mk: 'BTC', sl: .05, tp: .20, own: 1,
-   how: '최근 75시간 고가를 넘으면 롱, 75시간 저가를 깨면 정리. 전날 고가가 5일 전 고가보다 높을 때만',
+ { id: 'c04', nm: '월말에 사서 월초에 팔기', k: '시간', pub: '2022-07-16', src: CN + '2022/07/16/trading-on-bitcoins-monthly-bias/', mk: 'BTC·ETH', sl: .10, own: 0,
+   how: '매달 25일 오전 9시에 롱', ex: '다음 달 3일 오전 9시', f: c => each(c, (o, i, y, m) => { if (m) return; const d = new Date(c.b.t[i]).getUTCDate(); if (d === 25) o.ml[i] = 1; if (d === 3) o.cl[i] = 1; }) },
+ { id: 'c06', nm: '75시간(약 3일) 최고가 돌파', k: '돌파', pub: '2022-09-25', src: CN + '2022/09/25/donchian-channel-bitcoin-2/', mk: 'BTC', sl: .05, tp: .20, own: 1,
+   how: '최근 75시간 최고가를 넘으면 롱. 어제 고점이 5일 전 고점보다 높을 때만', ex: '20% 오르거나, 최근 75시간 최저가가 깨질 때',
    f: c => { const a = c.tf(60), H = hh(a.h, 75), L = ll(a.l, 75); return hold(c, a, book(c.n), (o, i, k, y) => { if (y > 5 && c.d.h[y] > c.d.h[y - 4]) o.bl[i] = H[k]; o.xl[i] = L[k]; }); } },
- { id: 'c07', nm: '8시간봉 볼린저 돌파', k: '추세', pub: '2022-10-23', src: CN + '2022/10/23/how-bollinger-bands-buy-bitcoin/', mk: 'BTC', sl: .07, tp: 1, own: 1, rev: 1, note: '밴드 설정은 원문에 없어 20, 2로 둠',
-   how: '8시간봉이 상단 밖에서 마감하면 롱, 하단 밖이면 숏', f: c => { const a = c.tf(480), q = bands(a, 20, 2); return onClose(c, a, (o, i, k) => { if (a.c[k] > q.u[k]) o.ml[i] = 1; else if (a.c[k] < q.d[k]) o.ms[i] = 1; }); } },
- { id: 'c08', nm: '시가 +4.5% 돌파', k: '돌파', pub: '2022-11-19', src: CN + '2022/11/19/opening-range-breakout-ethereum-2/', mk: 'ETH', sl: .04, tp: .15, own: 1, eod: 1,
-   how: '그날 시가보다 4.5% 오르면 롱. 전날 저가를 깨거나 하루가 끝나면 정리', f: c => each(c, (o, i, y) => { o.bl[i] = c.d.o[y + 1] * 1.045; o.xl[i] = c.d.l[y]; }) },
- { id: 'c09', nm: '11시 강세 매수', k: '시간', pub: '2023-03-18', src: CN + '2023/03/18/intraday-bias-trading-system-ethereum/', mk: 'ETH', sl: .05, own: 0, eod: 1,
-   how: '11시(UTC)에 당일 고가가 전날 고가보다 0.75% 이상 높으면 롱, 23:45에 정리', f: c => each(c, (o, i, y, m) => { if (m === 660 && c.sH[i] >= c.d.h[y] * 1.0075) o.ml[i] = 1; if (m === 1425) o.cl[i] = 1; }) },
- { id: 'c10', nm: '200봉 돌파 + ADX 50 미만', k: '돌파', pub: '2023-04-23', src: CN + '2023/04/23/trading-system-ethereum-adx-2/', mk: 'ETH', sl: .05, own: 1,
-   how: '15분봉 200개 고가를 넘으면 롱, 200개 저가를 깨면 정리. ADX(5일)가 50 미만일 때만', f: c => { const a = c.tf(15), H = hh(a.h, 200), L = ll(a.l, 200), X = adx(c.d, 5); return hold(c, a, book(c.n), (o, i, k, y) => { if (y > 0 && X[y] < 50) o.bl[i] = H[k]; o.xl[i] = L[k]; }); } },
- { id: 'c12', nm: '미국장 시간 1시간봉 돌파', k: '돌파', pub: '2023-07-29', src: CN + '2023/07/29/optimal-times-trading-bitcoin/', mk: 'BTC', sl: .02, own: 1,
-   how: '14시(UTC) 한 시간 동안 직전 1시간봉 고가를 넘으면 롱, 다음 날 같은 시각 정리. 당일 저가가 전날 저가보다 0.5% 이상 높을 때만',
+ { id: 'c07', nm: '8시간봉 큰 움직임 따라가기', k: '추세', pub: '2022-10-23', src: CN + '2022/10/23/how-bollinger-bands-buy-bitcoin/', mk: 'BTC', sl: .07, tp: 1, own: 1, rev: 1, note: '평소 범위를 재는 봉 수는 원문에 없어 20개로 둠',
+   how: '8시간봉이 평소 범위 위에서 끝나면 롱, 아래에서 끝나면 숏', ex: '반대쪽 신호가 나오면 끝내고 반대로 들어감', f: c => { const a = c.tf(480), q = bands(a, 20, 2); return onClose(c, a, (o, i, k) => { if (a.c[k] > q.u[k]) o.ml[i] = 1; else if (a.c[k] < q.d[k]) o.ms[i] = 1; }); } },
+ { id: 'c08', nm: '오전 9시 가격보다 4.5% 오르면 롱', k: '돌파', pub: '2022-11-19', src: CN + '2022/11/19/opening-range-breakout-ethereum-2/', mk: 'ETH', sl: .04, tp: .15, own: 1, eod: 1,
+   how: '오늘 오전 9시 가격보다 4.5% 오르면 롱', ex: '다음 날 오전 9시, 또는 어제 저점이 깨질 때', f: c => each(c, (o, i, y) => { o.bl[i] = c.d.o[y + 1] * 1.045; o.xl[i] = c.d.l[y]; }) },
+ { id: 'c09', nm: '밤 8시에 강하면 롱', k: '시간', pub: '2023-03-18', src: CN + '2023/03/18/intraday-bias-trading-system-ethereum/', mk: 'ETH', sl: .05, own: 0, eod: 1,
+   how: '밤 8시에 오늘 고점이 어제 고점보다 0.75% 이상 높으면 롱', ex: '다음 날 오전 8시 45분', f: c => each(c, (o, i, y, m) => { if (m === 660 && c.sH[i] >= c.d.h[y] * 1.0075) o.ml[i] = 1; if (m === 1425) o.cl[i] = 1; }) },
+ { id: 'c10', nm: '50시간(약 2일) 최고가 돌파', k: '돌파', pub: '2023-04-23', src: CN + '2023/04/23/trading-system-ethereum-adx-2/', mk: 'ETH', sl: .05, own: 1,
+   how: '최근 50시간 최고가를 넘으면 롱. 이미 추세가 너무 세면 쉼', ex: '최근 50시간 최저가가 깨질 때', f: c => { const a = c.tf(15), H = hh(a.h, 200), L = ll(a.l, 200), X = adx(c.d, 5); return hold(c, a, book(c.n), (o, i, k, y) => { if (y > 0 && X[y] < 50) o.bl[i] = H[k]; o.xl[i] = L[k]; }); } },
+ { id: 'c12', nm: '밤 11시 한 시간 돌파', k: '돌파', pub: '2023-07-29', src: CN + '2023/07/29/optimal-times-trading-bitcoin/', mk: 'BTC', sl: .02, own: 1,
+   how: '밤 11시~자정에 직전 1시간 고점을 넘으면 롱. 오늘 저점이 어제 저점보다 0.5% 이상 높을 때만', ex: '다음 날 밤 11시',
    f: c => { const a = c.tf(60); return hold(c, a, book(c.n), (o, i, k, y) => { const m = c.m[i]; if (m >= 840 && m < 900 && y > 0 && c.sL[i] >= c.d.l[y] * 1.005) o.bl[i] = a.h[k]; if (m === 840) o.cl[i] = 1; }); } },
- { id: 'c13', nm: '30분봉 볼린저 돌파', k: '추세', pub: '2023-09-30', src: CN + '2023/09/30/trading-ethereum-eth-bollinger-bands-strategy/', mk: 'ETH', sl: .03, own: 1, eod: 1,
-   how: '30분봉이 상단 위에서 마감하면 롱, 하단 아래 마감이나 하루 끝에 정리. 전날 몸통이 75% 이하일 때만',
+ { id: 'c13', nm: '30분봉 큰 움직임 따라가기', k: '추세', pub: '2023-09-30', src: CN + '2023/09/30/trading-ethereum-eth-bollinger-bands-strategy/', mk: 'ETH', sl: .03, own: 1, eod: 1,
+   how: '30분봉이 평소 범위 위에서 끝나면 롱. 어제 한 방향으로 세게 움직였으면 쉼', ex: '30분봉이 평소 범위 아래에서 끝나거나, 다음 날 오전 9시',
    f: c => { const a = c.tf(30), q = bands(a, 20, 2); return onClose(c, a, (o, i, k, y) => { if (a.c[k] > q.u[k] && y > 0 && c.body[y] <= .75) o.ml[i] = 1; if (a.c[k] < q.d[k]) o.cl[i] = 1; }); } },
- { id: 'c14', nm: '전날 저가 거짓 이탈', k: '되돌림', pub: '2023-10-28', src: CN + '2023/10/28/implement-false-breakout-strategy-bitcoin/', mk: 'BTC', sl: .035, own: 1, note: '원문의 5일 필터는 정의가 모호해 뺌',
-   how: '15분봉이 전날 저가 아래서 마감했다가 다시 위에서 마감하면 롱. 전날 고가에서 거짓 돌파가 나오면 정리',
+ { id: 'c14', nm: '어제 저점을 깼다가 회복하면 롱', k: '되돌림', pub: '2023-10-28', src: CN + '2023/10/28/implement-false-breakout-strategy-bitcoin/', mk: 'BTC', sl: .035, own: 1, note: '원문의 5일 필터는 정의가 모호해 뺌',
+   how: '15분봉이 어제 저점 아래에서 끝났다가 다시 위에서 끝나면 롱', ex: '어제 고점을 넘었다가 다시 내려올 때',
    f: c => { const o = book(c.n), b = c.b; for (let i = 1; i < c.n; i++) { const y = c.d.of[i - 1] - 1; if (y < 1) continue; const p = i - 2 >= 0 && c.d.of[i - 2] === y + 1; if (!p) continue; if (b.c[i - 2] < c.d.l[y] && b.c[i - 1] > c.d.l[y]) o.ml[i] = 1; if (b.c[i - 2] > c.d.h[y] && b.c[i - 1] < c.d.h[y]) o.cl[i] = 1; } return o; } },
- { id: 'c15', nm: '전날 종가 + ATR 돌파', k: '돌파', pub: '2023-12-30', src: CN + '2023/12/30/how-to-analyze-an-intraday-breakout-strategy-on-bitcoin-btc-volatility/', mk: 'BTC', sl: .08, own: 1, eod: 1,
-   how: '전날 종가에 최근 2일 평균 변동폭(ATR)을 더한 값을 넘으면 롱, 하루 끝에 정리', f: c => { const A = atr(c.d, 2); return each(c, (o, i, y) => { o.bl[i] = c.d.c[y] + A[y]; }); } },
- { id: 'c16', nm: '저녁 시간 당일 고저 돌파', k: '돌파', pub: '2024-03-18', src: CN + '2024/03/18/development-of-a-simple-but-effective-strategy-on-the-crypto-solana-sol/', mk: 'SOL', sl: .21, tp: .20, own: 1, rev: 1,
-   how: '18시~24시(UTC)에 당일 고가를 넘으면 롱, 저가를 깨면 숏. 숏은 5일 몸통이 폭의 50% 미만이고 전날이 음봉일 때만',
+ { id: 'c15', nm: '어제 끝난 가격보다 크게 오르면 롱', k: '돌파', pub: '2023-12-30', src: CN + '2023/12/30/how-to-analyze-an-intraday-breakout-strategy-on-bitcoin-btc-volatility/', mk: 'BTC', sl: .08, own: 1, eod: 1,
+   how: '어제 끝난 가격에 최근 이틀의 평균 하루 움직임을 더한 가격을 넘으면 롱', ex: '다음 날 오전 9시', f: c => { const A = atr(c.d, 2); return each(c, (o, i, y) => { o.bl[i] = c.d.c[y] + A[y]; }); } },
+ { id: 'c16', nm: '새벽 3시~오전 9시 돌파', k: '돌파', pub: '2024-03-18', src: CN + '2024/03/18/development-of-a-simple-but-effective-strategy-on-the-crypto-solana-sol/', mk: 'SOL', sl: .21, tp: .20, own: 1, rev: 1,
+   how: '새벽 3시~오전 9시에 오늘 고점을 넘으면 롱, 저점을 깨면 숏', ex: '반대쪽 신호가 나오면 끝내고 반대로 들어감',
    f: c => each(c, (o, i, y, m) => { if (m < 1080) return; o.bl[i] = c.sH[i]; let H = -1, L = 1e9; for (let j = y - 4; j <= y; j++) { H = Math.max(H, c.d.h[j]); L = Math.min(L, c.d.l[j]); } if (Math.abs(c.d.o[y - 4] - c.d.c[y]) < .5 * (H - L) && c.d.c[y] <= c.d.o[y]) o.bs[i] = c.sL[i]; }) },
- { id: 'c17', nm: '15분봉 볼린저 되돌림', k: '되돌림', pub: '2024-04-20', src: CN + '2024/04/20/reversal-strategy-on-bnb-development-and-optimization-of-a-trading-system-on-bollinger-bands/', mk: 'BNB', sl: .10, tp: .60, own: 1, rev: 1,
-   how: '0시~15시(UTC)에 하단에 닿으면 롱, 상단에 닿으면 숏. 전날이 0.5% 넘게 올랐으면 롱 금지, 전날 고가·저가가 모두 낮아졌으면 숏 금지',
+ { id: 'c17', nm: '15분봉 과한 움직임 되받기', k: '되돌림', pub: '2024-04-20', src: CN + '2024/04/20/reversal-strategy-on-bnb-development-and-optimization-of-a-trading-system-on-bollinger-bands/', mk: 'BNB', sl: .10, tp: .60, own: 1, rev: 1,
+   how: '오전 9시~자정에 15분봉이 평소 범위 아래에서 끝나면 롱, 위에서 끝나면 숏', ex: '반대쪽 신호가 나오면 끝내고 반대로 들어감',
    f: c => { const a = c.tf(15), q = bands(a, 20, 2); return onClose(c, a, (o, i, k, y) => { if (c.m[i] >= 900 || y < 2) return; if (a.c[k] <= q.d[k] && !(c.d.c[y] > c.d.c[y - 1] * 1.005)) o.ml[i] = 1; if (a.c[k] >= q.u[k] && !(c.d.h[y] < c.d.h[y - 1] && c.d.l[y] < c.d.l[y - 1])) o.ms[i] = 1; }); } },
- { id: 'c18', nm: '거짓 이탈 뒤 장기 보유', k: '되돌림', pub: '2024-06-17', src: CN + '2024/06/17/mean-reverting-trading-system-on-cryptocurrencies-a-strategy-to-exploit-the-false-breakouts-of-ethereum-eth/', mk: 'ETH', sl: .30, own: 1, max: 55,
-   how: '전날 저가를 깼다가 그 가격으로 돌아오면 롱, 최대 55일 보유. 전날 몸통이 75% 이하일 때만', f: c => each(c, (o, i, y) => { if (c.body[y] <= .75 && c.sL[i] < c.d.l[y] && c.b.c[i - 1] < c.d.l[y]) o.bl[i] = c.d.l[y]; }) },
- { id: 'c19', nm: 'ETH 변동성 돌파', k: '돌파', pub: '2024-08-24', src: CN + '2024/08/24/development-and-optimization-of-an-automated-strategy-to-exploit-the-price-movements-of-the-crypto-ethereum/', mk: 'ETH', sl: .05, tp: .18, own: 1, eod: 1,
-   how: '전날 종가 + 0.7×ATR(2일)을 0:15~19:00(UTC)에 넘으면 롱, 하루 끝에 정리. 전날 몸통이 75% 이하일 때만', f: c => { const A = atr(c.d, 2); return each(c, (o, i, y, m) => { if (m >= 15 && m < 1140 && c.body[y] <= .75) o.bl[i] = c.d.c[y] + .7 * A[y]; }); } },
- { id: 'c22', nm: '새벽 볼린저 롱', k: '되돌림', pub: '2025-07-19', src: CN + '2025/07/19/how-to-create-a-reversal-trading-system-on-xrp-ripple-with-bollinger-bands-practical-guide/', mk: 'XRP', sl: .15, tp: .85, own: 1,
-   how: '0시~7시(UTC)에 15분봉 하단에 닿으면 롱, 상단에 닿으면 정리. 전날 종가가 그 전날보다 낮고, 전날 폭의 하위 20%에서 끝나지 않았을 때만',
+ { id: 'c18', nm: '어제 저점을 회복하면 오래 들고 가기', k: '되돌림', pub: '2024-06-17', src: CN + '2024/06/17/mean-reverting-trading-system-on-cryptocurrencies-a-strategy-to-exploit-the-false-breakouts-of-ethereum-eth/', mk: 'ETH', sl: .30, own: 1, max: 55,
+   how: '어제 저점 아래로 내려갔다가 그 가격으로 돌아오면 롱', ex: '최대 55일 뒤', f: c => each(c, (o, i, y) => { if (c.body[y] <= .75 && c.sL[i] < c.d.l[y] && c.b.c[i - 1] < c.d.l[y]) o.bl[i] = c.d.l[y]; }) },
+ { id: 'c19', nm: '어제보다 많이 오르면 롱 (오전 9시~새벽 4시)', k: '돌파', pub: '2024-08-24', src: CN + '2024/08/24/development-and-optimization-of-an-automated-strategy-to-exploit-the-price-movements-of-the-crypto-ethereum/', mk: 'ETH', sl: .05, tp: .18, own: 1, eod: 1,
+   how: '어제 끝난 가격에 최근 이틀 평균 하루 움직임의 70%를 더한 가격을 넘으면 롱', ex: '다음 날 오전 9시', f: c => { const A = atr(c.d, 2); return each(c, (o, i, y, m) => { if (m >= 15 && m < 1140 && c.body[y] <= .75) o.bl[i] = c.d.c[y] + .7 * A[y]; }); } },
+ { id: 'c22', nm: '오전 9시~오후 4시 눌림 매수', k: '되돌림', pub: '2025-07-19', src: CN + '2025/07/19/how-to-create-a-reversal-trading-system-on-xrp-ripple-with-bollinger-bands-practical-guide/', mk: 'XRP', sl: .15, tp: .85, own: 1,
+   how: '오전 9시~오후 4시에 15분봉이 평소 범위 아래에서 끝나면 롱. 어제 내렸지만 바닥에서 끝나지는 않았을 때만', ex: '같은 시간대에 15분봉이 평소 범위 위에서 끝날 때',
    f: c => { const a = c.tf(15), q = bands(a, 20, 2); return onClose(c, a, (o, i, k, y) => { if (c.m[i] >= 420 || y < 2) return; if (a.c[k] <= q.d[k] && c.d.c[y] < c.d.c[y - 1] && (c.d.c[y] - c.d.l[y]) >= .2 * (c.d.h[y] - c.d.l[y])) o.ml[i] = 1; if (a.c[k] >= q.u[k]) o.cl[i] = 1; }); } },
- { id: 'c23', nm: '전날 폭만큼 돌파', k: '돌파', pub: '2026-05-22', src: CN + '2026/05/22/trading-system-on-bitcoin-building-an-intraday-strategy-using-volatility-and-daily-range/', mk: 'BTC', sl: .03, tp: .15, own: 1, eod: 1,
-   how: '전날 몸통이 폭의 75% 미만이면, 전날 종가에 전날 폭을 더한 값을 넘을 때 롱. 하루 끝에 정리', f: c => each(c, (o, i, y) => { if (c.body[y] < .75) o.bl[i] = c.d.c[y] + c.d.h[y] - c.d.l[y]; }) },
- { id: 'f25', nm: '164시간 채널 돌파', k: '돌파', pub: '2023-07-21', src: BZ + '23/07/33326083/heating-oil-futures-trading-strategy-riding-trends-with-the-donchian-channel', mk: '난방유', sl: .10, own: 0, rev: 1, max: 6,
-   how: '1시간봉 164개 고가를 넘으면 롱, 저가를 깨면 숏. 최대 6일 보유', f: c => { const a = c.tf(60), H = hh(a.h, 164), L = ll(a.l, 164); return hold(c, a, book(c.n), (o, i, k) => { o.bl[i] = H[k]; o.bs[i] = L[k]; }); } },
- { id: 'f26', nm: '전날 고저 돌파 + ADX 60 미만', k: '돌파', pub: '2024-09-23', src: BZ + 'markets/futures/24/09/40985005/using-the-adx-indicator-in-trading-practical-gold-futures-example', mk: '금', sl: .05, tp: .25, own: 0, rev: 1, note: '원문 손절 1,000달러·목표 5,000달러의 1:5 비율을 옮김. ADX는 일봉으로 계산',
-   how: 'ADX(7)가 60 미만일 때 전날 고가 돌파 롱, 저가 이탈 숏. 목표는 손절폭의 5배', f: c => { const X = adx(c.d, 7); return each(c, (o, i, y) => { if (X[y] < 60) { o.bl[i] = c.d.h[y]; o.bs[i] = c.d.l[y]; } }); } },
- { id: 'f27', nm: '첫 1시간 폭 돌파', k: '돌파', pub: '2025-01-09', src: BZ + 'markets/eurozone/25/01/42902291/dax-trading-exploring-an-opening-range-breakout-strategy-code-and-optimizations', mk: 'DAX', sl: .05, own: 0, eod: 1, rev: 1, note: '장 시작을 0시(UTC)로 옮김',
-   how: '첫 1시간 폭의 0.4배 위로 가면 롱, 0.9배 아래로 가면 숏. 하루 끝에 정리',
+ { id: 'c23', nm: '어제 움직인 폭만큼 더 오르면 롱', k: '돌파', pub: '2026-05-22', src: CN + '2026/05/22/trading-system-on-bitcoin-building-an-intraday-strategy-using-volatility-and-daily-range/', mk: 'BTC', sl: .03, tp: .15, own: 1, eod: 1,
+   how: '어제 끝난 가격에 어제 고점과 저점의 차이를 더한 가격을 넘으면 롱', ex: '다음 날 오전 9시', f: c => each(c, (o, i, y) => { if (c.body[y] < .75) o.bl[i] = c.d.c[y] + c.d.h[y] - c.d.l[y]; }) },
+ { id: 'f25', nm: '164시간(약 7일) 최고가·최저가 돌파', k: '돌파', pub: '2023-07-21', src: BZ + '23/07/33326083/heating-oil-futures-trading-strategy-riding-trends-with-the-donchian-channel', mk: '난방유', sl: .10, own: 0, rev: 1, max: 6,
+   how: '최근 7일 최고가를 넘으면 롱, 최저가를 깨면 숏', ex: '6일이 지나거나 반대쪽 신호가 나올 때', f: c => { const a = c.tf(60), H = hh(a.h, 164), L = ll(a.l, 164); return hold(c, a, book(c.n), (o, i, k) => { o.bl[i] = H[k]; o.bs[i] = L[k]; }); } },
+ { id: 'f26', nm: '어제 고점·저점 돌파 (목표 25%)', k: '돌파', pub: '2024-09-23', src: BZ + 'markets/futures/24/09/40985005/using-the-adx-indicator-in-trading-practical-gold-futures-example', mk: '금', sl: .05, tp: .25, own: 0, rev: 1, note: '원문 손절 1,000달러·목표 5,000달러의 1:5 비율을 옮김. ADX는 일봉으로 계산',
+   how: '어제 고점을 넘으면 롱, 저점을 깨면 숏. 이미 추세가 너무 세면 쉼', ex: '목표가에 닿거나 반대쪽 신호가 나올 때', f: c => { const X = adx(c.d, 7); return each(c, (o, i, y) => { if (X[y] < 60) { o.bl[i] = c.d.h[y]; o.bs[i] = c.d.l[y]; } }); } },
+ { id: 'f27', nm: '오전 첫 1시간 움직임 돌파', k: '돌파', pub: '2025-01-09', src: BZ + 'markets/eurozone/25/01/42902291/dax-trading-exploring-an-opening-range-breakout-strategy-code-and-optimizations', mk: 'DAX', sl: .05, own: 0, eod: 1, rev: 1, note: '장 시작을 0시(UTC)로 옮김',
+   how: '오전 9~10시에 움직인 폭을 재고, 10시 가격에서 그 폭의 0.4배 오르면 롱, 0.9배 내리면 숏', ex: '다음 날 오전 9시, 또는 반대쪽 신호가 나올 때',
    f: c => { let p = -1, u = 0, d = 0; return each(c, (o, i, y, m) => { if (m === 60) { const g = c.sH[i] - c.sL[i]; p = y; u = c.b.o[i] + .4 * g; d = c.b.o[i] - .9 * g; } if (p === y && m >= 75 && m <= 1305) { o.bl[i] = u; o.bs[i] = d; } }); } },
- { id: 'f28', nm: '거래량 적은 돌파 되받기', k: '되돌림', pub: '2025-05-05', src: BZ + 'trading-ideas/technicals/25/05/45202553/is-the-false-breakout-strategy-worth-using-on-crude-oil-futures', mk: '원유', sl: .05, tp: .064, own: 0, eod: 1, rev: 1, note: '원문 손절 1,400·목표 1,800달러의 비율을 옮김',
-   how: '30분봉이 전날 고가를 넘었다가 다음 봉에 내려오면 숏, 저가는 반대. 돌파 봉 거래량이 15봉 평균보다 적을 때만',
+ { id: 'f28', nm: '힘없는 돌파 되받기', k: '되돌림', pub: '2025-05-05', src: BZ + 'trading-ideas/technicals/25/05/45202553/is-the-false-breakout-strategy-worth-using-on-crude-oil-futures', mk: '원유', sl: .05, tp: .064, own: 0, eod: 1, rev: 1, note: '원문 손절 1,400·목표 1,800달러의 비율을 옮김',
+   how: '30분봉이 어제 고점 위에서 끝났다가 다음 봉에 내려오면 숏, 저점은 반대로 롱. 거래량이 적을 때만', ex: '목표가에 닿거나 다음 날 오전 9시',
    f: c => { const a = c.tf(30), V = sma(a.v, 15); return onClose(c, a, (o, i, k) => { const y = c.d.of[i - 1] - 1; if (y < 1 || k < 2 || c.d.of[a.end[k - 1] - 1] !== y + 1 || !(a.v[k - 1] < V[k - 1])) return; if (a.h[k - 1] > c.d.h[y] && a.c[k - 1] > c.d.h[y] && a.c[k] < c.d.h[y]) o.ms[i] = 1; if (a.l[k - 1] < c.d.l[y] && a.c[k - 1] < c.d.l[y] && a.c[k] > c.d.l[y]) o.ml[i] = 1; }); } },
- { id: 'f29', nm: '이틀 고저 돌파', k: '돌파', pub: '2025-06-11', src: BZ + 'markets/commodities/25/06/45885665/how-to-build-and-optimize-a-trend-following-strategy-for-coffee-futures-trading', mk: '커피', sl: .05, tp: .05, own: 0, eod: 1, rev: 1, note: '커피장에만 맞춘 요일·시간 제한은 뺌. 손절:목표 1:1 비율을 옮김',
-   how: '최근 2일 고가를 넘으면 롱, 저가를 깨면 숏. 전날 몸통이 80% 미만일 때만. 하루 끝에 정리', f: c => each(c, (o, i, y) => { if (c.body[y] < .8) { o.bl[i] = Math.max(c.d.h[y], c.d.h[y - 1]); o.bs[i] = Math.min(c.d.l[y], c.d.l[y - 1]); } }) },
- { id: 'f30', nm: '20시간 채널 + ADX 30 미만', k: '추세', pub: '2025-07-07', src: BZ + 'general/education/25/07/46280812/price-channel-strategy-for-trend-following-energy-futures-backtest-and-optimization', mk: '에너지 4종', sl: .10, own: 0, rev: 1, note: '필터에 걸려도 반대 채널에서는 정리',
-   how: '1시간봉 20개 고가 돌파 롱, 저가 이탈 숏. ADX(5일)가 30 미만일 때만 새로 진입', f: c => { const a = c.tf(60), H = hh(a.h, 20), L = ll(a.l, 20), X = adx(c.d, 5); return hold(c, a, book(c.n), (o, i, k, y) => { if (y > 0 && X[y] < 30) { o.bl[i] = H[k]; o.bs[i] = L[k]; } o.xl[i] = L[k]; o.xs[i] = H[k]; }); } },
- { id: 'f31', nm: 'RSI(5) 눌림 매수', k: '되돌림', pub: '2025-08-05', src: BZ + 'general/education/25/08/46864009/rsi-vs-stochastic-which-is-the-best-oscillator-for-trading-big-tech-stocks', mk: '미국 대형 기술주', sl: .10, own: 0, max: 10,
-   how: '일봉 RSI(5)가 40 아래면 롱, 60 위거나 10일이 지나면 정리', f: c => { const r = rsi(c.d.c, 5); return onClose(c, c.d, (o, i, k) => { if (r[k] < 40) o.ml[i] = 1; if (r[k] > 60) o.cl[i] = 1; }); } },
- { id: 'f32', nm: '스토캐스틱(5) 눌림 매수', k: '되돌림', pub: '2025-08-05', src: BZ + 'general/education/25/08/46864009/rsi-vs-stochastic-which-is-the-best-oscillator-for-trading-big-tech-stocks', mk: '미국 대형 기술주', sl: .10, own: 0, max: 10,
-   how: '일봉 %K가 40 아래에서 %D를 올라타면 롱, 60 위에서 내려가거나 10일이 지나면 정리',
+ { id: 'f29', nm: '이틀 고점·저점 돌파', k: '돌파', pub: '2025-06-11', src: BZ + 'markets/commodities/25/06/45885665/how-to-build-and-optimize-a-trend-following-strategy-for-coffee-futures-trading', mk: '커피', sl: .05, tp: .05, own: 0, eod: 1, rev: 1, note: '커피장에만 맞춘 요일·시간 제한은 뺌. 손절:목표 1:1 비율을 옮김',
+   how: '최근 이틀 고점을 넘으면 롱, 저점을 깨면 숏. 어제 한 방향으로 세게 움직였으면 쉼', ex: '목표가에 닿거나 다음 날 오전 9시', f: c => each(c, (o, i, y) => { if (c.body[y] < .8) { o.bl[i] = Math.max(c.d.h[y], c.d.h[y - 1]); o.bs[i] = Math.min(c.d.l[y], c.d.l[y - 1]); } }) },
+ { id: 'f30', nm: '20시간 최고가·최저가 돌파', k: '추세', pub: '2025-07-07', src: BZ + 'general/education/25/07/46280812/price-channel-strategy-for-trend-following-energy-futures-backtest-and-optimization', mk: '에너지 4종', sl: .10, own: 0, rev: 1, note: '필터에 걸려도 반대 채널에서는 정리',
+   how: '최근 20시간 최고가를 넘으면 롱, 최저가를 깨면 숏. 시장이 잠잠할 때만', ex: '반대쪽 20시간 가격이 깨질 때', f: c => { const a = c.tf(60), H = hh(a.h, 20), L = ll(a.l, 20), X = adx(c.d, 5); return hold(c, a, book(c.n), (o, i, k, y) => { if (y > 0 && X[y] < 30) { o.bl[i] = H[k]; o.bs[i] = L[k]; } o.xl[i] = L[k]; o.xs[i] = H[k]; }); } },
+ { id: 'f31', nm: '며칠 눌리면 롱', k: '되돌림', pub: '2025-08-05', src: BZ + 'general/education/25/08/46864009/rsi-vs-stochastic-which-is-the-best-oscillator-for-trading-big-tech-stocks', mk: '미국 대형 기술주', sl: .10, own: 0, max: 10,
+   how: '최근 5일 힘 점수(RSI)가 40 아래로 끝난 날 다음 오전 9시에 롱', ex: '점수가 60을 넘거나 10일이 지날 때', f: c => { const r = rsi(c.d.c, 5); return onClose(c, c.d, (o, i, k) => { if (r[k] < 40) o.ml[i] = 1; if (r[k] > 60) o.cl[i] = 1; }); } },
+ { id: 'f32', nm: '눌렸다가 돌아서면 롱', k: '되돌림', pub: '2025-08-05', src: BZ + 'general/education/25/08/46864009/rsi-vs-stochastic-which-is-the-best-oscillator-for-trading-big-tech-stocks', mk: '미국 대형 기술주', sl: .10, own: 0, max: 10,
+   how: '최근 5일 범위의 아래쪽에서 위로 돌아서는 날 다음 오전 9시에 롱', ex: '위쪽에서 꺾이거나 10일이 지날 때',
    f: c => { const H = hh(c.d.h, 5), L = ll(c.d.l, 5), K = c.d.c.map((x, i) => i < 4 ? 50 : 100 * (x - L[i]) / (H[i] - L[i] || 1)), D = sma(K, 3); return onClose(c, c.d, (o, i, k) => { if (K[k] > D[k] && K[k - 1] <= D[k - 1] && K[k] < 40) o.ml[i] = 1; if (K[k] < D[k] && K[k - 1] >= D[k - 1] && K[k] > 60) o.cl[i] = 1; }); } },
- { id: 'f33', nm: '15시간 채널 롱', k: '추세', pub: '2025-09-04', src: BZ + 'trading-ideas/technicals/25/09/47495813/why-tesla-is-ideal-for-trend-following-strategies-and-how-to-build-one-for-this-iconic-s', mk: '테슬라', sl: .10, own: 0, note: '원문도 고정 손절 없이 채널 하단만 씀',
-   how: '1시간봉 15개 고가를 넘으면 롱, 15개 저가를 깨면 정리', f: c => { const a = c.tf(60), H = hh(a.h, 15), L = ll(a.l, 15); return hold(c, a, book(c.n), (o, i, k) => { o.bl[i] = H[k]; o.xl[i] = L[k]; }); } },
- { id: 'f34', nm: '이틀 하락 뒤 매수', k: '되돌림', pub: '2026-01-12', src: BZ + 'Opinion/26/01/49852074/is-buying-nasdaq-and-sp500-after-a-crash-really-worth-it-here-is-what-history-tells-us', mk: '나스닥·S&P 선물', sl: .10, own: 0, max: 10,
-   how: '이틀 연속 하락, 10일 평균 아래, 8일 전보다는 높을 때 롱. 10일 뒤 정리', f: c => { const M = sma(c.d.c, 10), C = c.d.c; return onClose(c, c.d, (o, i, k) => { if (k > 8 && C[k] < C[k - 1] && C[k - 1] < C[k - 2] && C[k] < M[k] && C[k] > C[k - 8]) o.ml[i] = 1; }); } },
- { id: 'f35', nm: '저가 마감 매수 (IBS)', k: '되돌림', pub: '2026-03-11', src: BZ + 'Opinion/26/03/51191518/how-to-exploit-nasdaq-pullbacks-with-internal-bar-strength-ibs-indicator-a-short-term-quantitative-strategy', mk: '나스닥 100종목', sl: .10, own: 1, max: 10,
-   how: '하루 폭의 하위 10%에서 마감하면 롱, 상위 10%에서 마감하거나 10일이 지나면 정리', f: c => onClose(c, c.d, (o, i, k) => { const s = (c.d.c[k] - c.d.l[k]) / (c.d.h[k] - c.d.l[k] || 1); if (s < .1) o.ml[i] = 1; if (s > .9) o.cl[i] = 1; }) },
- { id: 'f36', nm: 'VWAP 밴드 돌파', k: '추세', pub: '2026-12-21', src: BZ + 'opinion/26/12/64354851/an-intraday-trading-strategy-for-the-sp-500-using-vwap-and-moving-averages', mk: 'S&P 선물', sl: .05, own: 0, eod: 1, rev: 1, note: '5분봉을 15분봉으로, 장 시작을 0시(UTC)로 옮김',
-   how: '당일 VWAP ±1표준편차 밖에서 마감하면 그 방향으로 진입, VWAP을 되건너면 정리. 가격이 5일 평균 아래일 때만',
+ { id: 'f33', nm: '15시간 최고가 돌파', k: '추세', pub: '2025-09-04', src: BZ + 'trading-ideas/technicals/25/09/47495813/why-tesla-is-ideal-for-trend-following-strategies-and-how-to-build-one-for-this-iconic-s', mk: '테슬라', sl: .10, own: 0, note: '원문도 고정 손절 없이 채널 하단만 씀',
+   how: '최근 15시간 최고가를 넘으면 롱', ex: '최근 15시간 최저가가 깨질 때', f: c => { const a = c.tf(60), H = hh(a.h, 15), L = ll(a.l, 15); return hold(c, a, book(c.n), (o, i, k) => { o.bl[i] = H[k]; o.xl[i] = L[k]; }); } },
+ { id: 'f34', nm: '이틀 내리면 롱', k: '되돌림', pub: '2026-01-12', src: BZ + 'Opinion/26/01/49852074/is-buying-nasdaq-and-sp500-after-a-crash-really-worth-it-here-is-what-history-tells-us', mk: '나스닥·S&P 선물', sl: .10, own: 0, max: 10,
+   how: '이틀 연속 내리고 10일 평균보다 낮지만 8일 전보다는 높으면 오전 9시에 롱', ex: '10일 뒤', f: c => { const M = sma(c.d.c, 10), C = c.d.c; return onClose(c, c.d, (o, i, k) => { if (k > 8 && C[k] < C[k - 1] && C[k - 1] < C[k - 2] && C[k] < M[k] && C[k] > C[k - 8]) o.ml[i] = 1; }); } },
+ { id: 'f35', nm: '바닥에서 끝난 날 다음에 롱', k: '되돌림', pub: '2026-03-11', src: BZ + 'Opinion/26/03/51191518/how-to-exploit-nasdaq-pullbacks-with-internal-bar-strength-ibs-indicator-a-short-term-quantitative-strategy', mk: '나스닥 100종목', sl: .10, own: 1, max: 10,
+   how: '하루가 그날 저점 근처(아래 10%)에서 끝나면 오전 9시에 롱', ex: '하루가 고점 근처(위 10%)에서 끝나거나 10일이 지날 때', f: c => onClose(c, c.d, (o, i, k) => { const s = (c.d.c[k] - c.d.l[k]) / (c.d.h[k] - c.d.l[k] || 1); if (s < .1) o.ml[i] = 1; if (s > .9) o.cl[i] = 1; }) },
+ { id: 'f36', nm: '오늘 평균 거래가격에서 크게 벗어나면 따라가기', k: '추세', pub: '2026-12-21', src: BZ + 'opinion/26/12/64354851/an-intraday-trading-strategy-for-the-sp-500-using-vwap-and-moving-averages', mk: 'S&P 선물', sl: .05, own: 0, eod: 1, rev: 1, note: '5분봉을 15분봉으로, 장 시작을 0시(UTC)로 옮김',
+   how: '15분봉이 오늘 평균 거래가격에서 크게 벗어나 끝나면 그 방향으로 진입. 가격이 5일 평균보다 낮을 때만', ex: '오늘 평균 거래가격으로 돌아오거나 다음 날 오전 9시',
    f: c => { const o = book(c.n), b = c.b, M = sma(c.d.c, 5); let p = -1, V = 0, S = 0, Z = 0, was = 0; for (let i = 0; i < c.n - 1; i++) { if (c.d.of[i] !== p) { p = c.d.of[i]; V = S = Z = 0; was = 0; } const x = (b.h[i] + b.l[i] + b.c[i]) / 3; V += b.v[i]; S += x * b.v[i]; Z += x * x * b.v[i]; if (!V || p < 6) continue;
      const w = S / V, s = Math.sqrt(Math.max(Z / V - w * w, 0)), now = b.c[i] > w + s ? 1 : b.c[i] < w - s ? -1 : 0, j = i + 1; if (c.d.of[j] !== p) continue; if (c.m[j] >= 60 && b.c[i] < M[p - 1]) { if (now > 0 && was <= 0) o.ml[j] = 1; if (now < 0 && was >= 0) o.ms[j] = 1; } was = now; if (b.c[i] < w) o.cl[j] = 1; if (b.c[i] > w) o.cs[j] = 1; } return o; } },
- { id: 'a37', nm: '30분봉 볼린저 재진입', k: '되돌림', pub: '', src: 'https://ungeracademy.com/blog/trading-indicators-do-they-really-work-which-ones-to-use-and-how', mk: '일반', sl: .05, own: 0, rev: 1, nd: 1, max: 10, note: '본인 영상 설명. 청산 규칙이 없어 반대 신호나 10일로 정함',
-   how: '30분봉이 상단 위에서 마감한 다음 봉이 안으로 돌아오면 숏, 하단은 반대로 롱', f: c => { const a = c.tf(30), q = bands(a, 20, 2); return onClose(c, a, (o, i, k) => { if (a.c[k - 1] > q.u[k - 1] && a.c[k] < q.u[k]) o.ms[i] = 1; if (a.c[k - 1] < q.d[k - 1] && a.c[k] > q.d[k]) o.ml[i] = 1; }); } },
+ { id: 'a37', nm: '30분봉 과한 움직임 되받기', k: '되돌림', pub: '', src: 'https://ungeracademy.com/blog/trading-indicators-do-they-really-work-which-ones-to-use-and-how', mk: '일반', sl: .05, own: 0, rev: 1, nd: 1, max: 10, note: '본인 영상 설명. 청산 규칙이 없어 반대 신호나 10일로 정함',
+   how: '30분봉이 평소 범위 위에서 끝났다가 안으로 돌아오면 숏, 아래쪽은 반대로 롱', ex: '반대쪽 신호가 나오거나 10일이 지날 때', f: c => { const a = c.tf(30), q = bands(a, 20, 2); return onClose(c, a, (o, i, k) => { if (a.c[k - 1] > q.u[k - 1] && a.c[k] < q.u[k]) o.ms[i] = 1; if (a.c[k - 1] < q.d[k - 1] && a.c[k] > q.d[k]) o.ml[i] = 1; }); } },
 ];
 
 /* ---------- 모의 체결 ----------
@@ -137,9 +137,45 @@ function run(c, r, opt = {}) { const b = c.b, n = c.n, o = r.f(c), T = [], fund 
       if (st || xl || rv) close(i, s > 0 ? Math.min(lv, O) : Math.max(lv, O), lv === p.st ? '손절' : xl && !rv ? '채널 이탈' : '반대 신호'); else if (p.tp && (s > 0 ? H >= p.tp : L <= p.tp)) close(i, s > 0 ? Math.max(p.tp, O) : Math.min(p.tp, O), '목표'); }
     if (!p && b.t[i] >= from) { const l = H >= o.bl[i] && usedL !== day, s = L <= o.bs[i] && usedS !== day;
       if (l || s) { const long = l && (!s || Math.abs(o.bl[i] - O) <= Math.abs(o.bs[i] - O)); if (long) usedL = day; else usedS = day; open(i, long ? 1 : -1, long ? Math.max(o.bl[i], O) : Math.min(o.bs[i], O)); if (p && (p.s > 0 ? L <= p.st : H >= p.st)) close(i, p.st, '손절'); } } }
-  const i = n - 1; return { trades: T, pos: p, bl: usedL === c.d.of[i] ? NaN : o.bl[i], bs: usedS === c.d.of[i] ? NaN : o.bs[i] }; }
+  const i = n - 1; return { trades: T, pos: p, bl: usedL === c.d.of[i] ? NaN : o.bl[i], bs: usedS === c.d.of[i] ? NaN : o.bs[i], xl: o.xl[i], xs: o.xs[i], used: usedL === c.d.of[i] || usedS === c.d.of[i] }; }
 /* 룰 3: 손절 시 지갑의 2%, 명목 최대 5배 */
 const lev = d => Math.min(.02 / (d + .001), 5);
+/* 지금 상태를 쉬운 말로. no: 쉬는 이유, w: 봉 마감이나 정해진 시각을 기다리는 규칙이 무엇을 기다리는지 */
+function say(c, id) { const i = c.n - 1, y = c.d.of[i] - 1, m = c.m[i], d = c.d, F = x => x.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), P = x => Math.round(x * 100) + '%';
+  const big = lim => c.body[y] > lim ? `어제 한 방향으로 세게 움직임 (하루 폭의 ${P(c.body[y])}, 기준 ${P(lim)} 이하)` : '';
+  const str = (n, lim) => { const v = adx(d, n)[y]; return v >= lim ? `추세 세기 점수(ADX)가 ${v.toFixed(0)}로 기준 ${lim}보다 높음` : ''; };
+  const band = min => { const a = c.tf(min), q = bands(a, 20, 2), k = a.of[i] - 1; return [q.d[k], q.u[k]]; };
+  const o = { no: '', w: '' }, yh = d.h[y], yl = d.l[y];
+  if (id === 'c02' && c.body[y] >= .5) o.no = `어제 방향이 뚜렷했음 (하루 폭의 ${P(c.body[y])}, 기준 50% 미만)`;
+  if (id === 'c03') { const w = c.w, z = w.of[i] - 1, v = Math.abs(w.c[z] - w.o[z]) / (w.h[z] - w.l[z] || 1), b = band(60); if (!(v > .75)) o.no = `지난주가 한 방향으로 세게 움직이지 않음 (주간 폭의 ${P(v)}, 기준 75% 초과)`; o.w = `1시간봉이 ${F(b[0])} 아래에서 끝나면 롱, ${F(b[1])} 위에서 끝나면 숏`; }
+  if (id === 'c04') o.w = '25일 오전 9시가 되면 그때 가격으로 롱';
+  if (id === 'c06' && !(yh > d.h[y - 4])) o.no = `어제 고점 ${F(yh)}이 5일 전 고점 ${F(d.h[y - 4])}보다 높지 않음`;
+  if (id === 'c07') { const b = band(480); o.w = `8시간봉(오전 9시·오후 5시·새벽 1시 마감)이 ${F(b[1])} 위에서 끝나면 롱, ${F(b[0])} 아래에서 끝나면 숏`; }
+  if (id === 'c09') { if (m >= 660) o.no = '오늘 판단 시각(밤 8시)이 지남'; o.w = `밤 8시까지 고점이 ${F(yh * 1.0075)}에 닿으면 밤 8시 가격으로 롱`; }
+  if (id === 'c10') o.no = str(5, 50);
+  if (id === 'c12') o.no = m < 840 || m >= 900 ? '밤 11시~자정에만 진입' : c.sL[i] >= yl * 1.005 ? '' : `오늘 저점이 ${F(yl * 1.005)}보다 낮음`;
+  if (id === 'c13') { o.no = big(.75); o.w = `30분봉이 ${F(band(30)[1])} 위에서 끝나면 롱`; }
+  if (id === 'c14') o.w = `15분봉이 어제 저점 ${F(yl)} 아래에서 끝났다가 다시 위에서 끝나면 롱`;
+  if (id === 'c16' && m < 1080) o.no = '새벽 3시~오전 9시에만 진입';
+  if (id === 'c17') { const b = band(15), l = !(d.c[y] > d.c[y - 1] * 1.005), s = !(d.h[y] < d.h[y - 1] && d.l[y] < d.l[y - 1]); if (m >= 900) o.no = '오전 9시~자정에만 진입'; else if (!l && !s) o.no = '어제 흐름 때문에 롱도 숏도 금지'; o.w = [l && `15분봉이 ${F(b[0])} 아래에서 끝나면 롱`, s && `15분봉이 ${F(b[1])} 위에서 끝나면 숏`].filter(Boolean).join(', '); }
+  if (id === 'c18') { o.no = big(.75); o.w = `어제 저점 ${F(yl)} 아래로 내려갔다가 그 가격으로 돌아오면 롱`; }
+  if (id === 'c19') o.no = big(.75) || (m < 15 || m >= 1140 ? '오전 9시 15분~새벽 4시에만 진입' : '');
+  if (id === 'c22') { o.no = m >= 420 ? '오전 9시~오후 4시에만 진입' : !(d.c[y] < d.c[y - 1]) ? '어제 내리지 않음' : !(d.c[y] - yl >= .2 * (yh - yl)) ? '어제 바닥 근처에서 끝남' : ''; o.w = `15분봉이 ${F(band(15)[0])} 아래에서 끝나면 롱`; }
+  if (id === 'c23' && !(c.body[y] < .75)) o.no = `어제 한 방향으로 세게 움직임 (하루 폭의 ${P(c.body[y])}, 기준 75% 미만)`;
+  if (id === 'f26') o.no = str(7, 60);
+  if (id === 'f27') o.no = m < 75 ? '오전 첫 1시간 움직임을 재는 중 (10시 15분부터 진입)' : m > 1305 ? '오전 6시 45분 이후라 오늘 진입 끝' : '';
+  if (id === 'f28') o.w = `30분봉이 어제 고점 ${F(yh)} 위에서 끝났다가 다음 봉에 내려오면 숏, 어제 저점 ${F(yl)}은 반대로 롱`;
+  if (id === 'f29' && !(c.body[y] < .8)) o.no = `어제 한 방향으로 세게 움직임 (하루 폭의 ${P(c.body[y])}, 기준 80% 미만)`;
+  if (id === 'f30') o.no = str(5, 30);
+  if (id === 'f31') o.w = `오전 9시에 힘 점수가 40 아래면 그때 가격으로 롱 (어제 끝난 점수 ${rsi(d.c, 5)[y].toFixed(0)})`;
+  if (id === 'f32') o.w = '오전 9시에 조건이 맞으면 그때 가격으로 롱';
+  if (id === 'f34') o.w = `오전 9시에 조건이 맞으면 그때 가격으로 롱 (어제는 ${d.c[y] < d.c[y - 1] ? '내림' : '오름'})`;
+  if (id === 'f35') o.w = `오전 9시에 오늘 폭의 아래 10%에서 끝나면 그때 가격으로 롱`;
+  if (id === 'f36') { let V = 0, S = 0, Z = 0, M = 0; for (let j = i; j >= 0 && d.of[j] === y + 1; j--) { const x = (c.b.h[j] + c.b.l[j] + c.b.c[j]) / 3, v = c.b.v[j]; V += v; S += x * v; Z += x * x * v; } for (let j = y - 4; j <= y; j++) M += d.c[j] / 5; const w = S / V, s = Math.sqrt(Math.max(Z / V - w * w, 0));
+    o.no = m < 60 ? '오전 10시부터 진입' : c.b.c[i] < M ? '' : `가격이 5일 평균 ${F(M)}보다 높음`; o.w = `15분봉이 ${F(w + s)} 위로 새로 벗어나 끝나면 롱, ${F(w - s)} 아래로 벗어나 끝나면 숏`; }
+  if (id === 'a37') { const b = band(30); o.w = `30분봉이 ${F(b[1])} 위에서 끝났다가 안으로 돌아오면 숏, ${F(b[0])} 아래에서 끝났다가 돌아오면 롱`; }
+  return o; }
+
 /* 검증 결과(2020-01-01~2026-12-24, 룰 6 적용, 수수료 0.05%·슬리피지 0.02% 편도, 펀딩비 포함)
    [ETH 거래 수, 승률 %, 거래당 순수익 %, t값, 글 공개 뒤 거래 수, 공개 뒤 거래당 %, BTC 거래당 %, 관찰 후보] */
 const BT = {
@@ -186,5 +222,5 @@ const NO = [
  ['MSFT·GOOGL 스프레드', '두 주식의 차이가 볼린저(10, 1) 하단을 깨면 싼 쪽 매수, 평균에서 정리', '두 주식의 차이를 이용', BZ + 'Opinion/25/11/48691283/long-only-spread-trading-strategy-using-microsoft-alphabet-stocks'],
  ['S&P 하룻밤 보유', '월·화·수 장 마감에 사서 다음 날 개장에 매도', '24시간 시장에는 개장과 마감이 없음', BZ + 'opinion/26/11/62875511/overnight-trading-on-sp500-returns-drawdowns-in-spy'],
  ['금 CCI ±300', 'CCI가 +300을 넘으면 롱, −300을 깨면 숏, 0 근처에서 정리', 'CCI 기간을 공개하지 않음', 'https://ungeracademy.com/blog/trend-following-strategies-gold-future-2025'] ];
-G.Unger = { R, BT, NO, ctx, run, lev, DAY, Q };
+G.Unger = { say, R, BT, NO, ctx, run, lev, DAY, Q };
 })(typeof globalThis !== 'undefined' ? globalThis : window);
