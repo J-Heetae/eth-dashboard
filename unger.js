@@ -123,12 +123,22 @@ const R = [
    how: '30분봉이 평소 범위 위에서 끝났다가 안으로 돌아오면 숏, 아래쪽은 반대로 롱', ex: '반대쪽 신호가 나오거나 10일이 지날 때', f: c => { const a = c.tf(30), q = bands(a, 20, 2); return onClose(c, a, (o, i, k) => { if (a.c[k - 1] > q.u[k - 1] && a.c[k] < q.u[k]) o.ms[i] = 1; if (a.c[k - 1] < q.d[k - 1] && a.c[k] > q.d[k]) o.ml[i] = 1; }); } },
 ];
 
+/* ---------- 7일 최고가 돌파 ----------
+   Unger 규칙이 아니라 돌파 매매를 여러 숫자로 시험해 고른 규칙. R에 넣지 않아 위 32개의 모의 성적과 섞이지 않는다.
+   4시간봉 종가가 그 전 40개 봉의 최고가보다 높으면 다음 봉 시가에 롱. 손절은 ATR(14)의 2배, 목표는 손절폭의 3배, 최대 4일. */
+const W7 = { id: 'w7', nm: '7일 최고가 돌파', sl: 'atr', tpR: 3, max: 4,
+  how: '4시간봉이 최근 7일(4시간봉 40개) 최고가보다 위에서 끝나면 롱', ex: '목표가에 닿거나 4일이 지날 때',
+  f: c => { const a = c.tf(240), H = hh(a.h, 40), A = wild(tr(a), 14), o = book(c.n); o.sd = nan(c.n);
+    return onClose(c, a, (o, i, k) => { const d = 2 * A[k] / a.c[k]; o.sd[i] = d >= .003 && d <= .15 ? d : NaN; if (a.c[k] > H[k - 1]) o.ml[i] = 1; }, o); } };
+/* 지금 4시간봉이 어느 가격 위에서 끝나야 하는지, 그때의 손절폭(직전 봉까지의 ATR로 어림) */
+function next7(c) { const a = c.tf(240), k = a.of[c.n - 1], A = wild(tr(a), 14); let H = 0; for (let j = k - 40; j < k; j++) H = Math.max(H, a.h[j]); return { lv: H, sd: 2 * A[k - 1] / a.c[k - 1], end: (a.t[k] + 1) * 144e5 }; }
+
 /* ---------- 모의 체결 ----------
    같은 15분봉에서 손절과 목표가 모두 닿으면 손절로 본다. 가격 진입은 하루에 방향마다 한 번. */
 function run(c, r, opt = {}) { const b = c.b, n = c.n, o = r.f(c), T = [], fund = opt.fund, from = opt.from || 0; let p = null, usedL = -1, usedS = -1;
   const up = i => i >= 288 && b.o[i] > b.o[i - 288];
   const close = (i, x, why) => { x *= 1 - p.s * SLIP; const g = p.s * (x / p.e - 1), f = fund ? p.s * (fund(b.t[i]) - fund(p.t)) : 0; T.push({ s: p.s, t: p.t, x: b.t[i], e: p.e, q: x, sl: p.d, net: g - FEE * (1 + x / p.e) - f, why }); p = null; };
-  const open = (i, s, e) => { if (opt.r6 && s > 0 && !up(i)) return; e *= 1 + s * SLIP; const d = r.sl === 'atr' ? o.sd[i] : r.sl; if (!(d > 0)) return; p = { s, e, d, t: b.t[i], i, st: e * (1 - s * d), tp: r.tp ? e * (1 + s * r.tp) : 0 }; };
+  const open = (i, s, e) => { if (opt.r6 && s > 0 && !up(i)) return; e *= 1 + s * SLIP; const d = r.sl === 'atr' ? o.sd[i] : r.sl; if (!(d > 0)) return; p = { s, e, d, t: b.t[i], i, st: e * (1 - s * d), tp: r.tpR ? e * (1 + s * r.tpR * d) : r.tp ? e * (1 + s * r.tp) : 0 }; };
   for (let i = 1; i < n; i++) { const O = b.o[i], H = b.h[i], L = b.l[i], day = c.d.of[i];
     if (p) { if (r.eod && c.d.of[p.i] !== day) close(i, O, '하루 끝'); else if (r.max && b.t[i] - p.t >= r.max * DAY) close(i, O, '기간 끝'); else if (p.s > 0 ? o.cl[i] : o.cs[i]) close(i, O, '청산 신호'); else if (r.rev && (p.s > 0 ? o.ms[i] : o.ml[i])) close(i, O, '반대 신호'); }
     if (!p && b.t[i] >= from) { if (o.ml[i]) open(i, 1, O); else if (o.ms[i]) open(i, -1, O); }
@@ -222,5 +232,5 @@ const NO = [
  ['MSFT·GOOGL 스프레드', '두 주식의 차이가 볼린저(10, 1) 하단을 깨면 싼 쪽 매수, 평균에서 정리', '두 주식의 차이를 이용', BZ + 'Opinion/25/11/48691283/long-only-spread-trading-strategy-using-microsoft-alphabet-stocks'],
  ['S&P 하룻밤 보유', '월·화·수 장 마감에 사서 다음 날 개장에 매도', '24시간 시장에는 개장과 마감이 없음', BZ + 'opinion/26/11/62875511/overnight-trading-on-sp500-returns-drawdowns-in-spy'],
  ['금 CCI ±300', 'CCI가 +300을 넘으면 롱, −300을 깨면 숏, 0 근처에서 정리', 'CCI 기간을 공개하지 않음', 'https://ungeracademy.com/blog/trend-following-strategies-gold-future-2025'] ];
-G.Unger = { say, R, BT, NO, ctx, run, lev, DAY, Q };
+G.Unger = { W7, next7, say, R, BT, NO, ctx, run, lev, DAY, Q };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

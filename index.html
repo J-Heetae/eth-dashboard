@@ -48,7 +48,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Geist,-apple-s
 </style>
 <header class="top">
   <button type="button" id="top-loss" hidden aria-label="지금까지 손익, 눌러서 돈 설정 열기"></button>
-  <div class="tabs" role="tablist"><button type="button" role="tab" id="tb-s" aria-selected="true" aria-controls="sigs">시장 신호</button><button type="button" role="tab" id="tb-j" aria-selected="false" aria-controls="jr">매매 일지</button><button type="button" role="tab" id="tb-b" aria-selected="false" aria-controls="bo">추세선 돌파</button><button type="button" role="tab" id="tb-u" aria-selected="false" aria-controls="un">Unger 규칙</button></div>
+  <div class="tabs" role="tablist"><button type="button" role="tab" id="tb-s" aria-selected="true" aria-controls="sigs">시장 신호</button><button type="button" role="tab" id="tb-j" aria-selected="false" aria-controls="jr">매매 일지</button><button type="button" role="tab" id="tb-b" aria-selected="false" aria-controls="bo">추세선 돌파</button><button type="button" role="tab" id="tb-u" aria-selected="false" aria-controls="un">매매 규칙</button></div>
   <div class="verdict"><span class="vbig" id="vbig">신호 모으는 중</span><span class="vsc num" id="vsc"></span></div>
   <div class="bar"><span class="pin" id="pin"></span></div>
   <div class="ends"><span>숏 쪽</span><span>중립</span><span>롱 쪽</span></div>
@@ -369,12 +369,13 @@ details[open] summary::before{content:"접기 ▴"}
 <main id="un" hidden>
   <div class="it uf">
     <div class="h"><span class="jt">이것만 보면 됩니다</span><span class="x num" id="un-t" role="status">불러오는 중…</span></div>
-    <div id="un-top"></div>
+    <div id="un-w7"></div>
   </div>
+  <div class="it uf2"><details class="uo"><summary><span class="jt">비교용: 75시간 최고가 돌파</span></summary><div class="meta">전에 맨 위에 있던 Unger 규칙입니다. 두 규칙은 비슷한 때 들어가므로 함께 따라 하면 위험이 두 배가 됩니다.</div><div class="uf" id="un-top"></div></details></div>
   <div class="it">
     <div class="h"><span class="jt">읽는 법</span></div>
     <ul class="co">
-      <li><b>기다리는 중</b>: 적힌 진입가에 닿으면 모의로 들어갑니다.</li>
+      <li><b>기다리는 중</b>: 조건이 맞으면 모의로 들어갑니다. 맨 위 규칙은 4시간봉이 끝난 가격으로, 나머지는 대부분 진입가에 닿는 순간 판단합니다.</li>
       <li><b>모의 보유 중</b>: 이미 들어간 상태라 지금 따라 들어갈 자리가 아닙니다.</li>
       <li><b>쉬는 중</b>: 조건이 안 맞아 진입하지 않습니다.</li>
       <li>시각은 모두 한국시간. 하루는 오전 9시에 시작하므로 "어제"는 어제 오전 9시~오늘 오전 9시입니다.</li>
@@ -385,7 +386,7 @@ details[open] summary::before{content:"접기 ▴"}
   <div class="it"><div class="h"><span class="jt">지켜볼 다른 규칙 8개</span></div><div class="meta">과거에 ETH와 BTC 모두 플러스였던 규칙입니다. 서로 반대로 갈 수 있으니 여러 개를 함께 따라 하지 마세요.</div><div id="un-list"></div></div>
   <div class="it"><details class="uo"><summary><span class="jt">나머지 규칙 23개</span></summary><div class="meta">과거 성적이 나쁘거나 들쭉날쭉해서 참고용으로만 돌립니다.</div><div id="un-rest"></div></details></div>
   <div class="it">
-    <div class="h"><span class="jt">모의 거래 성적</span></div>
+    <div class="h"><span class="jt">Unger 규칙 32개의 모의 거래 성적</span></div>
     <div id="un-sum"></div>
     <div class="meta">화면을 닫아 둔 동안의 거래도 다시 열 때 계산합니다. 규칙마다 지갑을 똑같이 나눈 것으로 치고, 1회 손실 2%·최대 5배를 지킵니다.</div>
     <details class="uo"><summary><span>끝난 모의 거래 최근 20건</span></summary><div id="un-done"></div></details>
@@ -401,7 +402,7 @@ details[open] summary::before{content:"접기 ▴"}
     <ul class="co"><li class="w">플러스인 값도 우연으로 설명되는 범위입니다. 지켜볼 규칙 9개도 결과를 보고 고른 것이라 앞으로의 모의 거래로 다시 확인해야 합니다.</li></ul></details>
   </div>
   <div class="it"><details class="uo"><summary><span class="jt">찾았지만 돌리지 않는 규칙 9개</span></summary><div id="un-no"></div></details></div>
-  <p class="foot">Andrea Unger가 본인 이름으로 공개한 글과 영상의 규칙입니다. 실제 계좌에서 쓰는 규칙이라는 뜻은 아니며, 본인도 여러 글에서 실전용이 아니라고 밝혔습니다. 다른 시장용 규칙은 ETH에 맞춰 옮겼고, 바꾼 점은 규칙마다 적었습니다. 이 화면은 알림을 보내지 않습니다.</p>
+  <p class="foot">맨 위의 7일 최고가 돌파를 뺀 나머지는 Andrea Unger가 본인 이름으로 공개한 글과 영상의 규칙입니다. 실제 계좌에서 쓰는 규칙이라는 뜻은 아니며, 본인도 여러 글에서 실전용이 아니라고 밝혔습니다. 다른 시장용 규칙은 ETH에 맞춰 옮겼고, 바꾼 점은 규칙마다 적었습니다. 이 화면은 알림을 보내지 않습니다.</p>
 </main>
 
 <script>
@@ -1353,7 +1354,7 @@ async function pullLog(){ if(document.hidden||$('jr').hidden||Date.now()-logT<30
 document.addEventListener('visibilitychange',pullLog);
 
 /* 새 버전 확인: 폰이 예전 화면을 붙잡고 있으면 최신으로 바꿈 */
-const VER='2612261520'; let verT=0; $('j-ver').textContent=`버전 ${VER}`;
+const VER='2612261600'; let verT=0; $('j-ver').textContent=`버전 ${VER}`;
 async function fresh(first){ if(Date.now()-verT<60000||!/^http/.test(location.protocol)) return; verT=Date.now();
   try{ const h=await (await fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'})).text(), v=/const VER='(\d+)'/.exec(h)?.[1]; if(!v||+v<=+VER) return;
     /* 주소는 그대로 두고 저장된 예전 화면만 새로 받아 다시 엶 */
@@ -1497,7 +1498,7 @@ show(location.hash==='#breakout');
 const P0=Date.UTC(2026,11,26,5), WARM=100*864e5, Q=9e5;
 let on=false, b=null, up=0, full=0, busy=false, err=false, fd=[], lib=null; const open=new Set();
 const at=t=>kst(t,{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}), side=s=>s>0?'<span class="t-up">롱</span>':'<span class="t-dn">숏</span>', col=v=>v>0?'t-up':v<0?'t-dn':'';
-const engine=()=>lib||(lib=new Promise((ok,no)=>{ const s=document.createElement('script'); s.src='unger.js?v=2612261520'; s.onload=ok; s.onerror=()=>{ lib=null; s.remove(); no('engine'); }; document.head.append(s); }));
+const engine=()=>lib||(lib=new Promise((ok,no)=>{ const s=document.createElement('script'); s.src='unger.js?v=2612261600'; s.onload=ok; s.onerror=()=>{ lib=null; s.remove(); no('engine'); }; document.head.append(s); }));
 function put(r){ const n=b.t.length, t=+r[0]; if(t<b.t[n-1]) return true; const i=t===b.t[n-1]?n-1:t===b.t[n-1]+Q?n:-1; if(i<0) return false; 'tohlcv'.split('').forEach((k,j)=>b[k][i]=+r[j]); return true; }
 async function load(){ if(busy) return; busy=true;
   try{ await engine(); const s=Math.floor((P0-WARM)/864e5)*864e5, u=[]; for(let t=s;t<Date.now();t+=1500*Q) u.push(t);
@@ -1509,7 +1510,9 @@ async function load(){ if(busy) return; busy=true;
 async function poll(){ if(busy) return; busy=true; let gap=false;
   try{ for(const r of await J(`${F}/fapi/v1/klines?symbol=ETHUSDT&interval=15m&limit=4`)) if(!put(r)) gap=true; up=Date.now(); err=false; }catch(e){ err=true; } finally{ busy=false; } if(gap) load(); else draw(); }
 const fund=t=>fd.reduce((s,x)=>x[0]<=t?s+x[1]:s,0);
-function calc(){ const U=Unger, c=U.ctx(b), i=b.t.length-1; return { c, up72:b.o[i]>b.o[i-288], ch:(b.o[i]/b.o[i-288]-1)*100, px:b.c[i], S:U.R.map(r=>({r,bt:U.BT[r.id],...U.run(c,r,{r6:1,from:P0,fund})})) }; }
+function calc(){ const U=Unger, c=U.ctx(b), i=b.t.length-1; return { c, w7:{r:U.W7,...U.run(c,U.W7,{r6:1,from:P7,fund})}, up72:b.o[i]>b.o[i-288], ch:(b.o[i]/b.o[i-288]-1)*100, px:b.c[i], S:U.R.map(r=>({r,bt:U.BT[r.id],...U.run(c,r,{r6:1,from:P0,fund})})) }; }
+/* 7일 돌파 모의 기록은 규칙을 정한 뒤 첫 4시간봉 마감부터 */
+const P7=Date.UTC(2026,11,26,8);
 const gain=(t,px)=>t.net??t.s*(px/t.e-1)-.001;
 function sum(S,px){ const T=S.flatMap(s=>s.trades), v=S.reduce((a,s)=>a+s.trades.reduce((q,t)=>q+Unger.lev(t.sl)*t.net,0)+(s.pos?Unger.lev(s.pos.d)*gain(s.pos,px):0),0)/S.length*100; return {n:T.length,w:T.filter(t=>t.net>0).length,v}; }
 const row=(a,x,m)=>`<div class="ur num"><b>${a}</b><span>${x}</span><div class="meta">${m}</div></div>`, none=t=>`<div class="now t-mut">${t}</div>`;
@@ -1539,9 +1542,23 @@ function top(s,d){ const c=d.c, y=c.d.of[c.n-1]-1, a=c.d.h[y], e=c.d.h[y-4], ok=
   <p class="num"><b>끝내는 때</b> 손절가나 목표가에 닿을 때, 또는 최근 75시간 최저가 <b>${fmt(s.xl)}</b> 아래로 내려갈 때</p>
   <p class="num"><b>크기</b> 손절폭 5%에 1회 손실 2%면 지갑의 ${n1(Unger.lev(r.sl))}배까지입니다.</p>
   <p class="sm">진입가와 75시간 최저가는 매시간 다시 계산되어 바뀔 수 있습니다. 과거에 3번 중 2번은 손실이었고, 앞으로도 번다는 확인은 아직 없습니다.</p>${more(r)}`; }
+/* 맨 위 칸: 7일 최고가 돌파. 4시간봉이 끝나야 정해지므로 진입가는 '이 가격 위에서 끝나면'으로 보여 준다 */
+function week(d){ const s=d.w7, p=s.pos, c=d.c, x=Unger.next7(c), H={hour:'2-digit',minute:'2-digit',hour12:false}, a72=c.b.o[c.n-289], over=d.px>x.lv, T=s.trades, v=T.reduce((a,t)=>a+Unger.lev(t.sl)*t.net,0)*100, ok=(z,t)=>`<li><b class="${z?'y':'n'}">${z?'✓':'✕'}</b><span>${t}</span></li>`;
+  const e=p?p.e:x.lv, sd=p?p.d:x.sd, size=`<p class="num"><b>크기</b> 손절에 걸려도 지갑의 2%만 잃으려면 지갑의 <b>${fmt(Math.floor(Unger.lev(sd)*100)/100)}배</b>까지입니다.</p>`;
+  const now=p?`<p class="num">지금 <b class="${col(gain(p,d.px))}">${pct(gain(p,d.px)*100)}</b> <span class="t-mut">(이미 들어간 모의 거래)</span></p><p class="num"><b>끝내는 때</b> 손절가나 목표가에 닿을 때, 늦어도 <b>${at(p.t+4*864e5)}</b></p>${size}<p>이미 들어간 거래입니다. 놓쳤다면 뒤늦게 따라 들어가지 말고 다음 신호를 기다리세요.</p>`
+   :`<ul class="uk num">${ok(over,`현재가가 최근 7일 최고가 ${fmt(x.lv)}보다 ${over?'높음':'낮음'}`)}${ok(d.up72,`72시간 전 가격 ${fmt(a72)}보다 ${d.up72?'높음':'낮음'}`)}</ul>
+  <p class="num"><b>할 일</b> ${over&&d.up72?`<b>${kst(x.end,H)}</b>에 4시간봉이 끝날 때도 둘 다 ✓면 그때 가격으로 롱입니다. 끝나기 전에 먼저 들어가지 않습니다.`:`지금은 들어가지 않습니다. 다음 확인은 <b>${kst(x.end,H)}</b>, 그때 둘 다 ✓면 그 가격으로 롱입니다.`}</p>
+  <p class="num"><b>끝내는 때</b> 손절가나 목표가에 닿을 때, 늦어도 들어간 지 4일 뒤</p>${size}`;
+  return `<h3>${s.r.nm}</h3><p>${chip(...(p?CH.hold:over&&d.up72?['봉 마감 기다리는 중','wr']:d.up72?CH.wait:CH.rest))}</p><p>4시간봉이 최근 7일 최고가보다 위에서 끝나면 롱으로 들어가는 규칙입니다. 확인은 하루 여섯 번, 새벽 1시·5시, 오전 9시, 오후 1시·5시·9시입니다.</p><p class="num">현재가 <b>${fmt(d.px)}</b></p>
+  ${line(s.r,1,e,d.px,p?p.st:e*(1-sd),p?p.tp:e*(1+3*sd),p?at(p.t):over?'위에 있음':undefined).replace('롱 진입가',p?'롱 진입가':'이 위에서 끝나면 롱')}${now}
+  ${p?'':'<p class="sm">손절가와 목표가는 이 가격에 들어갔을 때의 예상값입니다. 실제로 들어간 가격이 다르면 위아래 간격(%)을 그대로 적용하세요.</p>'}
+  <p class="num"><b>모의 기록</b> ${T.length?`끝난 거래 ${T.length}건, ${T.filter(t=>t.net>0).length}번 이김, 지갑 대비 <b class="${col(v)}">${pct(v)}</b>`:`${at(P7)}부터 셉니다. 아직 끝난 거래가 없습니다.`}</p>
+  <details data-id="w7"${open.has('w7')?' open':''}><summary><span>과거 성적 · 만든 방법</span></summary><div class="ud num"><table class="tb num"><thead><tr><th>ETH 2025-07~2026-12-24</th><th>7일 돌파</th><th>75시간 돌파</th></tr></thead><tbody><tr><td>거래</td><td>36건</td><td>35건</td></tr><tr><td>이긴 비율</td><td>44%</td><td>34%</td></tr><tr><td>1회 평균</td><td>+0.20</td><td>+0.16</td></tr><tr><td>지갑 수익 (약 1년 반)</td><td>+13%</td><td>+10%</td></tr><tr><td>가장 많이 줄었을 때</td><td>−10%</td><td>−12%</td></tr></tbody></table>
+  <p>1회 평균은 손절 한 번에 잃는 금액을 1로 본 값입니다. 수수료·슬리피지·펀딩비 포함, 롱은 72시간 전보다 높을 때만.</p><p>터틀 트레이딩과 Unger 같은 추세 매매의 돌파 방식을 바탕으로, 10만 가지 넘게 시험해 고른 규칙입니다. 어느 트레이더의 규칙을 그대로 옮긴 것은 아닙니다.</p><p>BTC에서는 기간에 따라 75시간 돌파보다 나쁠 때도 있었습니다. ETH에만 쓰세요.</p><p>거래가 적고 결과를 본 뒤에 고른 규칙이라, 가장 크게 번 몇 번을 빼면 본전 아래입니다. 앞으로도 번다는 확인은 아직 없습니다.</p></div></details>`; }
 function draw(){ if(!on) return; const old=Date.now()-up>60000, e=$('un-t'), hm=kst(up,{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
   e.textContent=!up?(err?'시세를 받지 못했습니다. 다시 시도하는 중':'불러오는 중…'):old?`연결 끊김 · ${hm} 값`:`실시간 · ${hm}`; e.className='x num'+(err||up&&old?' t-dn':'');
   if(!b) return; const d=calc(), A=sum(d.S,d.px), g=d.S.filter(s=>s.bt[7]), C=sum(g,d.px);
+  $('un-w7').innerHTML=week(d);
   $('un-top').innerHTML=top(d.S.find(s=>s.r.id===TOP),d);
   $('un-list').innerHTML=g.filter(s=>s.r.id!==TOP).map(s=>card(s,d)).join('');
   $('un-rest').innerHTML=d.S.filter(s=>!s.bt[7]).map(s=>card(s,d)).join('');
