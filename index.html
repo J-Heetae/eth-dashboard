@@ -264,7 +264,7 @@ details[open] summary::before{content:"접기 ▴"}
 
   <div class="it"><details class="fold" id="j-rule"><summary><span>내 룰 7개</span><span class="vs num" id="j-rs"></span></summary><div id="j-rl"></div></details></div>
 
-  <div class="it"><div class="h"><span class="jt">지난 거래</span><button type="button" class="jb" id="j-bn">바이낸스 PDF 가져오기</button><input type="file" id="j-bnf" accept="application/pdf,.pdf" hidden></div>
+  <div class="it"><div class="h"><span class="jt">지난 거래</span><button type="button" class="jb" id="j-bn">바이낸스 내역 가져오기</button><input type="file" id="j-bnf" accept=".csv,.zip,.pdf,text/csv,text/comma-separated-values,application/vnd.ms-excel,application/zip,application/x-zip-compressed,application/pdf,application/octet-stream" multiple hidden></div>
     <div class="aib" id="j-bns" role="status" hidden></div><div id="j-list"></div></div>
 
   <div class="it"><div class="h"><span class="jt">내 습관</span></div>
@@ -276,7 +276,7 @@ details[open] summary::before{content:"접기 ▴"}
   <div class="it"><details class="fold" id="j-mon"><summary><span>돈 설정</span><span class="vs num" id="j-ms"></span></summary>
     <div class="j4 num" style="grid-template-columns:repeat(4,1fr)"><label>선물 지갑<input id="m-wal" inputmode="decimal" autocomplete="off"></label><label>지금까지 손익<input id="m-tot" inputmode="text" autocomplete="off"></label><label>손실 한도 %<input id="m-risk" inputmode="decimal" autocomplete="off"></label><label>규모 한도 배<input id="m-cap" inputmode="decimal" autocomplete="off"></label></div>
     <div class="jrow"><button type="button" class="jb" id="m-save">저장</button></div>
-    <div class="meta"><span id="m-fx"></span>거래를 끝내거나 바이낸스 PDF를 넣으면 지갑과 손익이 자동으로 바뀝니다. spot으로 옮겼으면 지갑 금액만 고치세요. 이 숫자들은 이 브라우저에만 저장됩니다.</div>
+    <div class="meta"><span id="m-fx"></span>거래를 끝내거나 바이낸스 내역(CSV·ZIP·PDF)을 넣으면 지갑과 손익이 자동으로 바뀝니다. spot으로 옮겼으면 지갑 금액만 고치세요. 이 숫자들은 이 브라우저에만 저장됩니다.</div>
   </details></div>
 
   <div class="it"><details class="fold" id="j-set"><summary><span>AI 연결 · 백업</span><span class="vs" id="j-ks"></span></summary>
@@ -286,7 +286,7 @@ details[open] summary::before{content:"접기 ▴"}
     <div class="meta" style="margin-top:14px">일지는 이 브라우저에만 저장됩니다. 올린 사진은 읽고 나서 저장하지 않습니다. 폰과 PC는 따로 쌓이고, 방문 기록을 지우면 사라집니다.</div>
     <div class="jrow"><button type="button" class="jb" id="j-exp">백업 파일 저장</button><button type="button" class="jb" id="j-impb">백업 불러오기</button><input type="file" id="j-imp" accept=".json,application/json,text/plain,application/octet-stream" hidden></div>
   </details></div>
-  <p class="foot">하루는 오전 6시에 바뀝니다(새벽 거래는 전날로 셈). 수익률(%)은 레버리지와 수수료를 넣지 않은 가격 변화율입니다. 바이낸스에서 가져온 거래의 순손익은 시장가 수수료 왕복 0.1%로 추정해 뺀 값이고(실제 비용이 들어 있는 기록은 그 값) 펀딩비는 빠져 있습니다. 바이낸스 PDF에는 배수가 없어 내가 쓰는 배수로 추정합니다. PDF는 이 기기 안에서만 읽고 어디에도 보내지 않습니다. AI 의견은 차트와 이 대시보드 지표만 보고 하는 말이며 뉴스는 모릅니다. 틀릴 수 있고 투자 조언이 아닙니다.</p>
+  <p class="foot">하루는 오전 6시에 바뀝니다(새벽 거래는 전날로 셈). 수익률(%)은 레버리지와 수수료를 넣지 않은 가격 변화율입니다. 바이낸스에서 가져온 거래의 순손익은 시장가 수수료 왕복 0.1%로 추정해 뺀 값이고(실제 비용이 들어 있는 기록은 그 값) 펀딩비는 빠져 있습니다. 바이낸스 Position History에는 배수가 없어 내가 쓰는 배수로 추정합니다. Transaction History CSV를 함께 넣으면(또는 같은 ZIP에 있으면) 맞는 거래는 실제 수수료와 펀딩비로 계산합니다. 파일은 이 기기 안에서만 읽고 어디에도 보내지 않습니다. AI 의견은 차트와 이 대시보드 지표만 보고 하는 말이며 뉴스는 모릅니다. 틀릴 수 있고 투자 조언이 아닙니다.</p>
 </main>
 
 <style>
@@ -1157,18 +1157,72 @@ async function readPdf(f){ const L=await import(PJ+'pdf.min.mjs').catch(()=>{ th
       if(/\b(Isolated|Cross)\b.*\d{4}-\d\d-\d\d/.test(s)) rows++; const m=BR.exec(s); if(!m) continue; const v=x=>+x.replace(/,/g,'').replace('−','-'), t=x=>Date.parse(x.replace(' ','T')+'Z')-(tz??9)*3600000;
       out.push({pair:m[1],type:m[3]==='Long'?'롱':'숏',entry:v(m[4]),exit:v(m[5]),moi:v(m[6]),qty:v(m[7]),pnlU:v(m[8]),t0:t(m[9]),t1:t(m[10])}); } }
   return {out,rows}; }
+/* 바이낸스 CSV: Position History는 거래로, Transaction History는 실제 수수료·펀딩비로 씀. 열 순서가 아니라 열 이름으로 찾음 */
+const HR=3600000, num=x=>{ const m=/[-−+]?[\d,]*\.?\d+(?:e[-+]?\d+)?/i.exec(String(x??'')); return m?+m[0].replace(/,/g,'').replace('−','-'):NaN; };
+const at=x=>{ const m=/(\d{4}|\d\d)[-/.](\d\d?)[-/.](\d\d?)[ T]+(\d\d?):(\d\d)(?::(\d\d))?/.exec(String(x??'')); return m?Date.UTC(m[1].length<3?2000+ +m[1]:+m[1],m[2]-1,+m[3],+m[4],+m[5],+(m[6]||0)):NaN; };
+const zone=s=>{ const m=/UTC\s*([+-]\d{1,2})?/i.exec(s); return m?+(m[1]||0):null; };
+const COL={pair:/^(symbol|contract|pair|종목|심볼|계약|거래쌍)/,side:/^(positionside|side|direction|포지션방향|포지션사이드|방향)/,entry:/^(avg|average)?(entryprice|openprice)|^(평균)?진입가/,exit:/^(avg|average)?(closeprice|closingprice)|^(평균)?(청산가|종료가)/,moi:/^maxopeninterest|^최대미결제/,qty:/^(closedvol|closedqty|closedquantity|closingvol)|^(청산|종료)(수량|거래량|규모)/,pnlU:/^(closing|closed|realized)(pnl|profit)|^(청산|종료|실현)(pnl|손익)/,t0:/^(opened|opentime|openingtime)|^(오픈|진입|시작)(시간|일시|됨)?$/,t1:/^(closed|closetime|closingtime)$|^(청산|종료|마감)(시간|일시|됨)?$/,status:/^(status|상태)/,
+  time:/^(date|time|시간|날짜|일시)/,kind:/^(type|유형|종류)/,amt:/^(amount|금액|수량)/,asset:/^(asset|coin|자산|코인)/};
+function rowsOf(s){ s=s.replace(/^\uFEFF/,''); const h=s.slice(0,s.search(/[\r\n]|$/)), c=[',','\t',';'].sort((a,b)=>h.split(b).length-h.split(a).length)[0], R=[]; let r=[], v='', q=false;
+  for(let i=0;i<s.length;i++){ const x=s[i]; if(q){ if(x!=='"') v+=x; else if(s[i+1]==='"'){ v+=x; i++; } else q=false; } else if(x==='"') q=true; else if(x===c){ r.push(v.trim()); v=''; } else if(x==='\n'||x==='\r'){ r.push(v.trim()); v=''; if(r.some(Boolean)) R.push(r); r=[]; } else v+=x; }
+  r.push(v.trim()); if(r.some(Boolean)) R.push(r); return R; }
+/* 시각은 여기서 파일에 적힌 그대로(raw) 두고, 시간대는 shift()에서 맞춤 */
+function readCsv(s,name){ const R=rowsOf(s), key=x=>x.toLowerCase().replace(/\(.*?\)|[^a-z0-9가-힣]/g,'');
+  for(let i=0;i<Math.min(R.length,10);i++){ const ks=R[i].map(key), ix={}; for(const k in COL) ix[k]=ks.findIndex(x=>COL[k].test(x));
+    const has=(...a)=>a.every(k=>ix[k]>=0), g=(r,k)=>ix[k]<0?'':r[ix[k]]||'', tz=zone(R[i].join(' '))??zone(name), body=R.slice(i+1);
+    if(has('pair','side','entry','exit','qty','pnlU','t0','t1')){ const out=[]; for(const r of body){ const sd=g(r,'side'), x={pair:g(r,'pair').replace(/[\s/]|perpetual|perp|무기한/gi,'').toUpperCase(),type:/long|롱/i.test(sd)?'롱':/short|숏/i.test(sd)?'숏':'',entry:num(g(r,'entry')),exit:num(g(r,'exit')),moi:num(g(r,'moi')),qty:num(g(r,'qty')),pnlU:num(g(r,'pnlU')),t0:at(g(r,'t0')),t1:at(g(r,'t1'))};
+        if(/USD[TC]$/.test(x.pair)&&x.type&&[x.entry,x.exit,x.qty].every(v=>v>0)&&[x.pnlU,x.t0,x.t1].every(Number.isFinite)&&!/partial|부분/i.test(g(r,'status'))) out.push(x); }
+      return {kind:'pos',tz,out,rows:body.length}; }
+    if(has('time','kind','amt','asset')) return {kind:'led',tz,ev:body.map(r=>({t:at(g(r,'time')),k:g(r,'kind').toUpperCase().replace(/[\s-]+/g,'_'),v:num(g(r,'amt')),a:g(r,'asset').toUpperCase(),pair:g(r,'pair').toUpperCase()})).filter(e=>e.t&&Number.isFinite(e.v)&&e.pair)};
+    if(ks.length>4&&has('time','pair','side')) throw '거래 체결(Trade)이나 주문(Order) 내역이라 포지션으로 묶을 수 없습니다. Position History를 받아 주세요.'; }
+  throw '바이낸스 선물 Position History나 Transaction History가 아닙니다.'; }
+/* 시간대: 파일에 적혀 있으면 그것부터, 아니면 한국시간부터. 이미 있는 기록과 더 많이 맞는 시간대가 있으면 그쪽 */
+function pickTz(tz,score){ const c=[tz??9,9,0]; for(let i=-12;i<=14;i++) c.push(i); let b=c[0], m=score(b); for(const z of c){ const k=score(z); if(k>m){ m=k; b=z; } } return {z:b,sure:tz!=null||m>0}; }
+const bnPair=t=>t.bn.split('_').slice(0,-2).join('_');
+function shift(p){ const same=(x,z)=>D.trades.find(t=>t.bn&&dir(t)===dir(x)&&bnPair(t)===x.pair&&Math.abs(t.entry/x.entry-1)<1e-4&&Math.abs(t.qty/x.qty-1)<1e-4&&Math.abs(t.t0-(x.t0-z*HR))<60000);
+  const {z,sure}=pickTz(p.tz,z=>p.out.filter(x=>same(x,z)).length);
+  return {sure,z,out:p.out.map(x=>({...x,t0:same(x,z)?.t0??x.t0-z*HR,t1:x.t1-z*HR}))}; }
+/* 실제 비용 채우기: 실현손익 합이 거래의 손익과 맞고 겹친 포지션이 없을 때만. 하나라도 어긋나면 추정값을 그대로 둠 */
+function costs(files){ const T=D.trades.filter(t=>t.bn&&t.exit&&t.t1&&t.pnlU!=null), ev=[], seen=new Set(), hit=new Set();
+  const calc=(t,E,z)=>{ const p=bnPair(t), W=1500, o=z*HR, a=E.filter(e=>e.pair===p&&e.t-o>=t.t0-W&&e.t-o<=t.t1+W), s=k=>a.filter(e=>k.test(e.k)).reduce((x,e)=>x+e.v,0), fe=a.filter(e=>/^COMMISSION|^INSURANCE_CLEAR/.test(e.k));
+    if(!a.some(e=>e.k==='REALIZED_PNL')||Math.abs(s(/^REALIZED_PNL$/)-t.pnlU)>Math.max(0.02,Math.abs(t.pnlU)*0.001)) return null;
+    if(!fe.some(e=>e.k==='COMMISSION'&&e.t-o<=t.t0+W)||a.some(e=>/^(COMMISSION|INSURANCE_CLEAR|FUNDING_FEE|REALIZED_PNL)/.test(e.k)&&!/^USD[TC]$/.test(e.a))) return null;
+    if(T.some(u=>u!==t&&bnPair(u)===p&&u.t0<=t.t1+W&&u.t1>=t.t0-W)) return null;
+    return {feeA:-fe.reduce((x,e)=>x+e.v,0),fund:s(/^FUNDING_FEE$/)}; };
+  for(const f of files){ const {z}=pickTz(f.tz,z=>T.filter(t=>calc(t,f.ev,z)).length), c=new Map();
+    /* 파일끼리 기간이 겹치면 같은 줄을 한 번만 셈(한 파일 안의 똑같은 줄은 각각 셈) */
+    for(const e of f.ev){ const k=[e.t-z*HR,e.k,e.v,e.a,e.pair].join('|'), i=(c.get(k)||0)+1; c.set(k,i); if(seen.has(k+'|'+i)) continue; seen.add(k+'|'+i); ev.push({...e,t:e.t-z*HR}); } }
+  for(const t of T) if(t.feeA==null){ const r=calc(t,ev,0); if(r){ t.feeA=r.feeA; if(t.fund==null) t.fund=r.fund; hit.add(t.id); } }
+  return hit.size; }
+async function unzip(u){ const V=new DataView(u.buffer,u.byteOffset,u.byteLength), bad='ZIP 파일이 깨졌습니다. 다시 받아 주세요.', out=[]; let e=u.length-22, all=0; while(e>=0&&V.getUint32(e,true)!==0x06054b50) e--; if(e<0) throw bad;
+  let p=V.getUint32(e+16,true); try{ for(let i=V.getUint16(e+10,true);i>0;i--){ if(V.getUint32(p,true)!==0x02014b50) throw bad;
+    const fl=V.getUint16(p+8,true), how=V.getUint16(p+10,true), cs=V.getUint32(p+20,true), us=V.getUint32(p+24,true), nl=V.getUint16(p+28,true), h=V.getUint32(p+42,true), name=new TextDecoder().decode(u.subarray(p+46,p+46+nl)); p+=46+nl+V.getUint16(p+30,true)+V.getUint16(p+32,true);
+    if(/\/$|^__MACOSX|(^|\/)\./.test(name)) continue; if(fl&1) throw '암호가 걸린 ZIP입니다. 압축을 푼 뒤 안에 있는 파일을 올려 주세요.'; if((all+=us)>1e8) throw 'ZIP 안의 파일이 너무 큽니다. 기간을 나눠 받아 주세요.';
+    const s=h+30+V.getUint16(h+26,true)+V.getUint16(h+28,true), d=u.subarray(s,s+cs); if(how&&how!==8) throw '지원하지 않는 압축 방식입니다. 압축을 푼 뒤 올려 주세요.';
+    if(how&&typeof DecompressionStream==='undefined') throw '이 브라우저는 ZIP을 풀지 못합니다. 압축을 푼 뒤 CSV를 올려 주세요.';
+    const b=how?new Uint8Array(await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()):d; if(b.length!==us) throw bad; out.push({name,b}); } }catch(x){ throw typeof x==='string'?x:bad; }
+  return out; }
+/* 확장자가 아니라 내용으로 구분. ZIP 안의 ZIP은 한 번까지 */
+async function readAny(name,b,o,deep=0){ const is=(...a)=>a.every((x,i)=>b[i]===x), short=name.split('/').pop();
+  try{ if(is(0x25,0x50,0x44,0x46)){ const r=await readPdf(new Blob([b])); if(!r.out.length) throw '바이낸스 선물 Position History PDF가 아닙니다.'; o.list.push(...r.out); o.rows+=r.rows; }
+    else if(is(0x50,0x4b)){ const z=await unzip(b); if(z.some(f=>f.name==='[Content_Types].xml')) throw '엑셀 파일은 읽지 못합니다. CSV로 받아 주세요.'; if(deep>1||!z.length) throw 'ZIP 안에 읽을 파일이 없습니다.'; for(const f of z) await readAny(f.name,f.b,o,deep+1); }
+    else if(is(0x1f,0x8b)) throw 'tar.gz 파일은 읽지 못합니다. 압축을 푼 뒤 CSV를 올려 주세요.';
+    else { const r=readCsv(new TextDecoder(is(0xff,0xfe)?'utf-16le':'utf-8').decode(b),short); if(r.kind==='led') o.led.push(r); else { const s=shift(r); o.list.push(...s.out); o.rows+=r.rows; if(!s.sure&&s.out.length) o.guess=true; } } }
+  catch(x){ o.err.push(`${short}: ${typeof x==='string'?x:'읽지 못했습니다. 바이낸스에서 다시 받아 주세요.'}`); } }
 /* 이미 있는 거래면 빠진 값(실제 수수료·배수 등)만 채우고, 직접 적은 거래와 겹치면 합침 */
 function join(x){ const e=D.trades.find(t=>t.id===x.id||x.bn&&t.bn===x.bn); if(e){ let ch=false; for(const k of ['feeA','fund','moi','lev','qty']) if(e[k]==null&&x[k]!=null){ e[k]=x[k]; if(k==='lev') e.levE=x.levE; ch=true; } return ch?'fill':'dup'; }
   const own=x.bn&&D.trades.find(t=>!t.bn&&t.sym===x.sym&&dir(t)===dir(x)&&Math.abs(t.entry/x.entry-1)<0.001&&t.t0>=x.t0-6e5&&t.t0<=x.t1+36e5);
   if(own){ const lv=own.lev; for(const k of ['bn','entry','exit','qty','moi','pnlU','feeA','fund','t0','t1']) own[k]=x[k]; if(!lv){ own.lev=x.lev; own.levE=x.levE; } delete X[own.id]; return 'upd'; }
   D.trades.push(x); return 'add'; }
-function merge(list){ const c={add:0,upd:0,dup:0,fill:0}, nw=[]; for(const x of list){ const sym=x.pair.replace(/USD[TC]$/,''), bn=[x.pair,x.type,x.t0].join('_'), rec=D.cfg.start&&x.t0>=D.cfg.start, t=cleanT({...x,sym,id:'bn'+bn,bn,src:true,lev:rec?D.cfg.lev:null,levE:true}), k=join(t); c[k]++; if(k==='add'&&rec) nw.push(t); }
-  for(const t of nw) t.vio=autoVio(t); return c; }
+function merge(list,led=[]){ const c={add:0,upd:0,dup:0,fill:0}, nw=[]; for(const x of list){ const sym=x.pair.replace(/USD[TC]$/,''), bn=[x.pair,x.type,x.t0].join('_'), rec=D.cfg.start&&x.t0>=D.cfg.start, t=cleanT({...x,sym,id:'bn'+bn,bn,src:true,lev:rec?D.cfg.lev:null,levE:true}), k=join(t); c[k]++; if(k==='add'&&rec) nw.push(t); }
+  c.cost=led.length?costs(led):0; for(const t of nw) t.vio=autoVio(t); return c; }
 $('j-bn').onclick=()=>$('j-bnf').click();
-$('j-bnf').onchange=async e=>{ const f=e.target.files[0], s=$('j-bns'); e.target.value=''; if(!f) return; s.hidden=false; s.textContent='PDF를 읽는 중…'; $('j-bn').disabled=true;
-  try{ const {out,rows}=await readPdf(f); if(!out.length) throw '바이낸스 선물 Position History PDF가 아닙니다.'; const r=merge(out); if(!save()) throw '저장 공간이 부족해 넣지 못했습니다.'; drawAll();
-    s.textContent=`${out.length}건 읽음. 새로 넣음 ${r.add}건${r.upd?`, 직접 적은 거래와 합침 ${r.upd}건`:''}${r.dup+r.fill?`, 이미 있음 ${r.dup+r.fill}건`:''}${total()!=null?`. 지금까지 ${sg(total())} USDT`:''}${rows>out.length?`. ${rows-out.length}건은 아직 안 끝났거나 읽지 못해 뺐습니다`:''}`; }
-  catch(x){ s.textContent=typeof x==='string'?x:'PDF를 읽지 못했습니다. 바이낸스에서 다시 받아 주세요.'; } $('j-bn').disabled=false; };
+$('j-bnf').onchange=async e=>{ const fs=[...e.target.files], s=$('j-bns'); e.target.value=''; if(!fs.length) return; s.hidden=false; s.textContent='파일을 읽는 중…'; $('j-bn').disabled=true;
+  try{ const o={list:[],led:[],rows:0,err:[],guess:false}; for(const f of fs) await readAny(f.name,new Uint8Array(await f.arrayBuffer()),o);
+    const {list,led,rows,err}=o, bad=err.length?`\n못 읽은 파일 ${err.length}개\n${err.join('\n')}`:''; if(!list.length&&!led.length) throw err.join('\n')||'끝난 거래가 없습니다.';
+    const r=merge(list,led); if(!save()) throw '저장 공간이 부족해 넣지 못했습니다.'; drawAll();
+    s.textContent=[list.length?`${list.length}건 읽음. 새로 넣음 ${r.add}건${r.upd?`, 직접 적은 거래와 합침 ${r.upd}건`:''}${r.dup+r.fill?`, 이미 있음 ${r.dup+r.fill}건`:''}`:'',led.length?r.cost?`실제 수수료·펀딩비 반영 ${r.cost}건`:list.length?'새로 반영할 수수료·펀딩비는 없습니다':'Transaction History와 새로 맞는 거래가 없어 수수료는 그대로 뒀습니다. 처음이면 Position History도 함께 올려 주세요':'',total()!=null?`지금까지 ${sg(total())} USDT`:'',rows>list.length?`${rows-list.length}건은 아직 안 끝났거나 읽지 못해 뺐습니다`:'',o.guess?'파일에 시간대가 없어 한국시간으로 봤습니다':''].filter(Boolean).join('. ')+bad; }
+  catch(x){ s.textContent=typeof x==='string'?x:'파일을 읽지 못했습니다. 바이낸스에서 다시 받아 주세요.'; } $('j-bn').disabled=false; };
 
 /* 돈 설정 */
 function drawMoney(){ const w=wallet(), v=total(); $('m-wal').value=w!=null?Math.round(w):''; $('m-tot').value=v!=null?Math.round(v):''; $('m-risk').value=D.cfg.risk; $('m-cap').value=D.cfg.cap; $('j-ms').textContent=w!=null?`지갑 ${fmt(w,0)}`:'지갑 금액을 넣어 주세요'; }
@@ -1196,7 +1250,7 @@ async function pullLog(){ if(document.hidden||$('jr').hidden||Date.now()-logT<30
 document.addEventListener('visibilitychange',pullLog);
 
 /* 새 버전 확인: 폰이 예전 화면을 붙잡고 있으면 최신으로 바꿈 */
-const VER='2612252300'; let verT=0;
+const VER='2612260230'; let verT=0;
 async function fresh(first){ if(Date.now()-verT<60000||!/^http/.test(location.protocol)) return; verT=Date.now();
   try{ const h=await (await fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'})).text(), v=/const VER='(\d+)'/.exec(h)?.[1]; if(!v||+v<=+VER) return;
     /* 주소는 그대로 두고 저장된 예전 화면만 새로 받아 다시 엶 */
