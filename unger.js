@@ -130,6 +130,11 @@ const W7 = { id: 'w7', nm: '7일 최고가 돌파', sl: 'atr', tpR: 3, max: 4,
   how: '4시간봉이 최근 7일(4시간봉 40개) 최고가보다 위에서 끝나면 롱', ex: '목표가에 닿거나 4일이 지날 때',
   f: c => { const a = c.tf(240), H = hh(a.h, 40), A = wild(tr(a), 14), o = book(c.n); o.sd = nan(c.n);
     return onClose(c, a, (o, i, k) => { const d = 2 * A[k] / a.c[k]; o.sd[i] = d >= .003 && d <= .15 ? d : NaN; if (a.c[k] > H[k - 1]) o.ml[i] = 1; }, o); } };
+/* 터틀 55/20을 4시간봉에 옮긴 것: 55봉 최고가를 넘으면 롱, 손절은 ATR(20)의 2배, 봉이 그 전 20봉 최저가 아래에서 끝나면 정리 */
+const T4 = { id: 't4', nm: '터틀 55/20', sl: 'atr', max: 999,
+  f: c => { const a = c.tf(240), H = hh(a.h, 55), L = ll(a.l, 20), A = wild(tr(a), 20), o = book(c.n); o.sd = nan(c.n);
+    hold(c, a, o, (o, i, k) => { const d = 2 * A[k] / H[k]; o.bl[i] = H[k]; o.sd[i] = d >= .003 && d <= .15 ? d : NaN; });
+    return onClose(c, a, (o, i, k) => { if (a.c[k] < L[k - 1]) o.cl[i] = 1; }, o); } };
 /* 지금 4시간봉이 어느 가격 위에서 끝나야 하는지, 그때의 손절폭(직전 봉까지의 ATR로 어림) */
 function next7(c) { const a = c.tf(240), k = a.of[c.n - 1], A = wild(tr(a), 14); let H = 0; for (let j = k - 40; j < k; j++) H = Math.max(H, a.h[j]); return { lv: H, sd: 2 * A[k - 1] / a.c[k - 1], end: (a.t[k] + 1) * 144e5 }; }
 
@@ -232,5 +237,5 @@ const NO = [
  ['MSFT·GOOGL 스프레드', '두 주식의 차이가 볼린저(10, 1) 하단을 깨면 싼 쪽 매수, 평균에서 정리', '두 주식의 차이를 이용', BZ + 'Opinion/25/11/48691283/long-only-spread-trading-strategy-using-microsoft-alphabet-stocks'],
  ['S&P 하룻밤 보유', '월·화·수 장 마감에 사서 다음 날 개장에 매도', '24시간 시장에는 개장과 마감이 없음', BZ + 'opinion/26/11/62875511/overnight-trading-on-sp500-returns-drawdowns-in-spy'],
  ['금 CCI ±300', 'CCI가 +300을 넘으면 롱, −300을 깨면 숏, 0 근처에서 정리', 'CCI 기간을 공개하지 않음', 'https://ungeracademy.com/blog/trend-following-strategies-gold-future-2025'] ];
-G.Unger = { W7, next7, say, R, BT, NO, ctx, run, lev, DAY, Q };
+G.Unger = { W7, T4, next7, say, R, BT, NO, ctx, run, lev, DAY, Q };
 })(typeof globalThis !== 'undefined' ? globalThis : window);
