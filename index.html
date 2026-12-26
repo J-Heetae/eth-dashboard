@@ -358,34 +358,49 @@ details[open] summary::before{content:"접기 ▴"}
 #un details{margin:0;border-top:1px solid var(--line)}#un details:first-child{border-top:0}
 #un summary{min-height:44px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 10px;color:var(--ink);font-size:14px}#un summary::before{content:none}
 #un summary .x{white-space:nowrap}#un .ud{padding:0 0 10px;font-size:13px;color:#c4c8cc}#un .ud p{margin:0 0 4px}#un .ud a{color:var(--ink);display:inline-block;padding:6px 0}
+.uf{border-color:var(--acc)!important}.uf h3{margin:6px 0 2px;font-size:19px;line-height:1.3}
+.uc{border-top:1px solid var(--line);padding:12px 0 4px}.uc:first-child{border-top:0}.uc .t{display:flex;gap:8px;align-items:flex-start;justify-content:space-between;font-size:15px;font-weight:700;line-height:1.35}.uc .chip,.uf .chip{flex:none;white-space:nowrap}
+.uc p,.uf p{margin:4px 0;font-size:14px}.uc .sm,.uf .sm{font-size:13px;color:#b4b9be}
+.ug{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:6px;margin:8px 0;background:var(--bg);border-radius:8px;padding:8px 10px}.ug span{display:block;font-size:11px;color:var(--mut)}.ug b{font-size:16px;white-space:nowrap}.uf .ug b{font-size:19px}.ug i{font-style:normal;font-size:12px;color:var(--mut);display:block}
+#un .uk{list-style:none;margin:6px 0;padding:0;font-size:14px}.uk li{display:flex;gap:8px;padding:3px 0}.uk .y{color:var(--up)}.uk .n{color:var(--dn)}
+#un .uc details,#un .uf details{border:0}#un .uc summary,#un .uf summary{min-height:40px;font-size:12px;color:var(--mut)}#un .uo{border:0}#un summary::after{content:"▾";color:var(--mut)}#un details[open]>summary::after{content:"▴"}
 #un .grp{margin:12px 0 2px;color:var(--ink);font-weight:500;font-size:13px}#un .grp:first-of-type{margin-top:6px}
 </style>
 <main id="un" hidden>
-  <div class="it">
-    <div class="h"><span class="jt">모의 거래</span><span class="x num" id="un-t" role="status">불러오는 중…</span></div>
-    <div id="un-sum"></div>
-    <div class="meta">실제 주문은 나가지 않습니다. 화면을 닫아 둔 동안의 거래도 다시 열 때 15분봉으로 빠짐없이 계산합니다. 규칙마다 지갑을 똑같이 나누고, 나눈 몫에서 1회 손실 2%·최대 5배를 지킵니다.</div>
+  <div class="it uf">
+    <div class="h"><span class="jt">이것만 보면 됩니다</span><span class="x num" id="un-t" role="status">불러오는 중…</span></div>
+    <div id="un-top"></div>
   </div>
-  <div class="it"><div class="h"><span class="jt">열려 있는 모의 포지션</span><span class="x num" id="un-pn"></span></div><div id="un-pos"></div></div>
-  <div class="it"><div class="h"><span class="jt">가까운 신호</span><span class="x num" id="un-up"></span></div><div id="un-near"></div></div>
-  <div class="it"><div class="h"><span class="jt">끝난 모의 거래</span><span class="x">최근 20건</span></div><div id="un-done"></div></div>
   <div class="it">
-    <div class="h"><span class="jt">과거 검증</span><span class="x">2020-01 ~ 2026-12-24</span></div>
+    <div class="h"><span class="jt">읽는 법</span></div>
+    <ul class="co">
+      <li><b>기다리는 중</b>: 적힌 진입가에 닿으면 모의로 들어갑니다.</li>
+      <li><b>모의 보유 중</b>: 이미 들어간 상태라 지금 따라 들어갈 자리가 아닙니다.</li>
+      <li><b>쉬는 중</b>: 조건이 안 맞아 진입하지 않습니다.</li>
+      <li>시각은 모두 한국시간. 하루는 오전 9시에 시작하므로 "어제"는 어제 오전 9시~오늘 오전 9시입니다.</li>
+      <li>"평소 범위"는 최근 봉 20개의 평균 가격에서 보통 움직이는 폭입니다(볼린저 밴드).</li>
+      <li class="w">실제 주문은 나가지 않습니다. 돈을 벌 만큼 우위가 확인된 규칙도 아직 없습니다.</li>
+    </ul>
+  </div>
+  <div class="it"><div class="h"><span class="jt">지켜볼 다른 규칙 8개</span></div><div class="meta">과거에 ETH와 BTC 모두 플러스였던 규칙입니다. 서로 반대로 갈 수 있으니 여러 개를 함께 따라 하지 마세요.</div><div id="un-list"></div></div>
+  <div class="it"><details class="uo"><summary><span class="jt">나머지 규칙 23개</span></summary><div class="meta">과거 성적이 나쁘거나 들쭉날쭉해서 참고용으로만 돌립니다.</div><div id="un-rest"></div></details></div>
+  <div class="it">
+    <div class="h"><span class="jt">모의 거래 성적</span></div>
+    <div id="un-sum"></div>
+    <div class="meta">화면을 닫아 둔 동안의 거래도 다시 열 때 계산합니다. 규칙마다 지갑을 똑같이 나눈 것으로 치고, 1회 손실 2%·최대 5배를 지킵니다.</div>
+    <details class="uo"><summary><span>끝난 모의 거래 최근 20건</span></summary><div id="un-done"></div></details>
+  </div>
+  <div class="it"><details class="uo"><summary><span class="jt">과거 검증</span></summary>
+    <div class="meta">2020-01 ~ 2026-12-24. 수수료(편도 0.05%), 슬리피지(편도 0.02%), 펀딩비 포함. 롱은 현재가가 72시간 전보다 높을 때만 진입.</div>
     <table class="tb num"><thead><tr><th>연 수익률</th><th>ETH</th><th>BTC</th></tr></thead><tbody>
       <tr><td>32개 전부, 전체 기간</td><td class="t-up">+2.9%</td><td class="t-dn">−0.9%</td></tr>
       <tr><td>글이 공개된 뒤에만 사용</td><td class="t-up">+2.5%</td><td class="t-dn">−0.8%</td></tr>
-      <tr><td>돌파 14개, 공개 뒤</td><td class="t-up">+4.8%</td><td class="t-up">+0.1%</td></tr>
-      <tr><td>되돌림 11개, 공개 뒤</td><td class="t-dn">−7.0%</td><td class="t-dn">−6.6%</td></tr>
+      <tr><td>가격을 뚫으면 따라가는 14개, 공개 뒤</td><td class="t-up">+4.8%</td><td class="t-up">+0.1%</td></tr>
+      <tr><td>반대로 되받는 11개, 공개 뒤</td><td class="t-dn">−7.0%</td><td class="t-dn">−6.6%</td></tr>
     </tbody></table>
-    <ul class="co">
-      <li class="w">우위가 확인된 규칙은 없습니다. 플러스인 값도 우연으로 설명되는 범위입니다.</li>
-      <li class="w">가장 좋아 보이는 "ETH 변동성 돌파"는 거래당 +0.58%였지만, 글이 공개된 뒤에는 +0.11%로 줄었습니다.</li>
-      <li>되돌림 규칙 11개는 합치면 두 코인 모두 손실이었습니다.</li>
-    </ul>
-    <div class="meta">수수료(편도 0.05%), 슬리피지(편도 0.02%), 펀딩비 포함. 롱은 현재가가 72시간 전보다 높을 때만 진입.</div>
+    <ul class="co"><li class="w">플러스인 값도 우연으로 설명되는 범위입니다. 지켜볼 규칙 9개도 결과를 보고 고른 것이라 앞으로의 모의 거래로 다시 확인해야 합니다.</li></ul></details>
   </div>
-  <div class="it"><div class="h"><span class="jt">돌리는 규칙 32개</span><span class="x">ETH 거래당 순수익</span></div><div id="un-list"></div></div>
-  <div class="it"><div class="h"><span class="jt">찾았지만 돌리지 않는 규칙 9개</span></div><div id="un-no"></div></div>
+  <div class="it"><details class="uo"><summary><span class="jt">찾았지만 돌리지 않는 규칙 9개</span></summary><div id="un-no"></div></details></div>
   <p class="foot">Andrea Unger가 본인 이름으로 공개한 글과 영상의 규칙입니다. 실제 계좌에서 쓰는 규칙이라는 뜻은 아니며, 본인도 여러 글에서 실전용이 아니라고 밝혔습니다. 다른 시장용 규칙은 ETH에 맞춰 옮겼고, 바꾼 점은 규칙마다 적었습니다. 이 화면은 알림을 보내지 않습니다.</p>
 </main>
 
@@ -1338,7 +1353,7 @@ async function pullLog(){ if(document.hidden||$('jr').hidden||Date.now()-logT<30
 document.addEventListener('visibilitychange',pullLog);
 
 /* 새 버전 확인: 폰이 예전 화면을 붙잡고 있으면 최신으로 바꿈 */
-const VER='2612261330'; let verT=0; $('j-ver').textContent=`버전 ${VER}`;
+const VER='2612261520'; let verT=0; $('j-ver').textContent=`버전 ${VER}`;
 async function fresh(first){ if(Date.now()-verT<60000||!/^http/.test(location.protocol)) return; verT=Date.now();
   try{ const h=await (await fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'})).text(), v=/const VER='(\d+)'/.exec(h)?.[1]; if(!v||+v<=+VER) return;
     /* 주소는 그대로 두고 저장된 예전 화면만 새로 받아 다시 엶 */
@@ -1482,7 +1497,7 @@ show(location.hash==='#breakout');
 const P0=Date.UTC(2026,11,26,5), WARM=100*864e5, Q=9e5;
 let on=false, b=null, up=0, full=0, busy=false, err=false, fd=[], lib=null; const open=new Set();
 const at=t=>kst(t,{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}), side=s=>s>0?'<span class="t-up">롱</span>':'<span class="t-dn">숏</span>', col=v=>v>0?'t-up':v<0?'t-dn':'';
-const engine=()=>lib||(lib=new Promise((ok,no)=>{ const s=document.createElement('script'); s.src='unger.js?v=2612261330'; s.onload=ok; s.onerror=()=>{ lib=null; s.remove(); no('engine'); }; document.head.append(s); }));
+const engine=()=>lib||(lib=new Promise((ok,no)=>{ const s=document.createElement('script'); s.src='unger.js?v=2612261520'; s.onload=ok; s.onerror=()=>{ lib=null; s.remove(); no('engine'); }; document.head.append(s); }));
 function put(r){ const n=b.t.length, t=+r[0]; if(t<b.t[n-1]) return true; const i=t===b.t[n-1]?n-1:t===b.t[n-1]+Q?n:-1; if(i<0) return false; 'tohlcv'.split('').forEach((k,j)=>b[k][i]=+r[j]); return true; }
 async function load(){ if(busy) return; busy=true;
   try{ await engine(); const s=Math.floor((P0-WARM)/864e5)*864e5, u=[]; for(let t=s;t<Date.now();t+=1500*Q) u.push(t);
@@ -1494,26 +1509,47 @@ async function load(){ if(busy) return; busy=true;
 async function poll(){ if(busy) return; busy=true; let gap=false;
   try{ for(const r of await J(`${F}/fapi/v1/klines?symbol=ETHUSDT&interval=15m&limit=4`)) if(!put(r)) gap=true; up=Date.now(); err=false; }catch(e){ err=true; } finally{ busy=false; } if(gap) load(); else draw(); }
 const fund=t=>fd.reduce((s,x)=>x[0]<=t?s+x[1]:s,0);
-function calc(){ const U=Unger, c=U.ctx(b), i=b.t.length-1; return { up72:b.o[i]>b.o[i-288], ch:(b.o[i]/b.o[i-288]-1)*100, px:b.c[i], S:U.R.map(r=>({r,bt:U.BT[r.id],...U.run(c,r,{r6:1,from:P0,fund})})) }; }
+function calc(){ const U=Unger, c=U.ctx(b), i=b.t.length-1; return { c, up72:b.o[i]>b.o[i-288], ch:(b.o[i]/b.o[i-288]-1)*100, px:b.c[i], S:U.R.map(r=>({r,bt:U.BT[r.id],...U.run(c,r,{r6:1,from:P0,fund})})) }; }
 const gain=(t,px)=>t.net??t.s*(px/t.e-1)-.001;
 function sum(S,px){ const T=S.flatMap(s=>s.trades), v=S.reduce((a,s)=>a+s.trades.reduce((q,t)=>q+Unger.lev(t.sl)*t.net,0)+(s.pos?Unger.lev(s.pos.d)*gain(s.pos,px):0),0)/S.length*100; return {n:T.length,w:T.filter(t=>t.net>0).length,v}; }
 const row=(a,x,m)=>`<div class="ur num"><b>${a}</b><span>${x}</span><div class="meta">${m}</div></div>`, none=t=>`<div class="now t-mut">${t}</div>`;
+const n1=(x,d=1)=>fmt(x,d).replace(/\.0+$/,''), TOP='c06', NOUP='72시간 전보다 가격이 낮아 롱 금지';
+const chip=(t,c)=>`<span class="chip ${c}">${t}</span>`, cell=(k,v,x,c='')=>`<div><span>${k}</span><b class="${c}">${v}</b>${x?`<i>${x}</i>`:''}</div>`;
+/* 진입가·손절가·목표가 한 줄 */
+const line=(r,s,e,px,st,tp,x)=>`<div class="ug num">${cell(`${s>0?'롱':'숏'} 진입가`,fmt(e),x??`${pct((e/px-1)*100)} 남음`,s>0?'t-up':'t-dn')}${cell('손절가',st?fmt(st):'진입 때 정함',st?pct((st/e-1)*100,1):'')}${cell('목표가',tp?fmt(tp):'없음',tp?pct((tp/e-1)*100,0):'')}</div>`;
+/* 규칙 하나의 지금 상태: 표시할 진입가와, 못 들어가는 이유 */
+function state(s,d){ const r=s.r, q=Unger.say(d.c,r.id), L=[], why=[]; if(s.pos) return {k:'hold',L,why,q};
+  for(const [v,g] of [[s.bl,1],[s.bs,-1]]) if(v>0){ if(g>0&&!d.up72) why.push(NOUP); L.push([g,v,!(g>0&&!d.up72)]); }
+  if(!L.length){ if(q.no) why.push(q.no); else if(s.used) why.push('오늘은 이미 한 번 들어갔음. 다음 기회는 오전 9시부터'); else if(!d.up72&&q.w&&!/숏/.test(q.w)) why.push(NOUP); }
+  const w=q.no?'':q.w, go=L.some(x=>x[2])||!L.length&&w&&!why.length; return {k:go?'wait':'rest',L,why,q,w}; }
+function body(s,d){ const {r,pos:p}=s, z=state(s,d); let h='';
+  if(p){ const v=gain(p,d.px)*100; h+=line(r,p.s,p.e,d.px,p.st,p.tp,`${at(p.t)}`)+`<p class="num">지금 <b class="${col(v)}">${pct(v)}</b> <span class="t-mut">(이미 들어간 모의 거래)</span></p>`; }
+  for(const [g,v] of z.L) h+=line(r,g,v,d.px,r.sl==='atr'?0:v*(1-g*r.sl),r.tp?v*(1+g*r.tp):0,(g>0?v<=d.px:v>=d.px)?'이미 지나감':undefined);
+  if(z.why.length) h+=`<p class="num"><b>${z.k==='rest'?'쉬는 이유':'참고'}</b> ${z.why.join(' · ')}</p>`;
+  if(!p&&!z.L.length&&z.q.w) h+=`<p class="num"><b>${z.k==='wait'?'기다리는 것':'조건이 맞으면'}</b> ${z.q.w}${!d.up72&&/숏/.test(z.q.w)?` (지금은 ${NOUP})`:''}</p><p class="sm">봉이나 정해진 시각이 끝나야 정해지는 규칙이라 진입가를 미리 알 수 없습니다. 손절은 진입가에서 ${r.sl==='atr'?'최근 움직임의 5배':n1(r.sl*100)+'%'}${r.tp?`, 목표는 ${n1(r.tp*100)}%입니다`:'이고 목표가는 없습니다'}.</p>`;
+  return {h,z}; }
+const CH={hold:['모의 보유 중','wr'],wait:['기다리는 중','up'],rest:['쉬는 중','']};
+const more=r=>{ const [n,w,p,t,pn,pp,bp]=Unger.BT[r.id]; return `<details data-id="${r.id}"${open.has(r.id)?' open':''}><summary><span>과거 성적 · 출처</span></summary><div class="ud num"><p>ETH ${n}건, 100번 중 ${w}번 이김, 거래당 평균 ${pct(p)}${n<50?' (거래가 적어 믿기 어려움)':''}</p><p>글이 공개된 뒤: ${r.pub?(pn?`${pn}건, 거래당 ${pct(pp)}`:'거래 없음'):'공개 날짜를 알 수 없음'} · BTC 거래당 ${pct(bp)}</p>${r.own?'':'<p>손절 %는 원문에 없어 붙인 값입니다.</p>'}${r.note?`<p>${r.note}.</p>`:''}<a href="${r.src}" target="_blank" rel="noopener">원문 (원래 시장: ${r.mk}${r.pub?`, ${r.pub}`:''}) ↗</a></div></details>`; };
+const card=(s,d)=>{ const {h,z}=body(s,d); return `<div class="uc"><div class="t"><span>${s.r.nm}</span>${chip(...CH[z.k])}</div><p>${s.r.how}.</p>${h}<p class="sm">끝내는 때: 손절가에 닿을 때, ${s.r.ex}.</p>${more(s.r)}</div>`; };
+function top(s,d){ const c=d.c, y=c.d.of[c.n-1]-1, a=c.d.h[y], e=c.d.h[y-4], ok=(v,t)=>`<li><b class="${v?'y':'n'}">${v?'✓':'✕'}</b><span>${t}</span></li>`, {h,z}=body(s,d), r=s.r, a72=c.b.o[c.n-289], hi=Math.max(...c.tf(60).h.slice(-76,-1));
+  const lv=!s.pos&&!z.L.length?line(r,1,hi,d.px,hi*(1-r.sl),hi*(1+r.tp),hi<=d.px?'이미 지나감':undefined):'';
+  return `<h3>${r.nm}</h3><p>${chip(...CH[z.k])}</p><p>최근 75시간 최고가를 넘으면 롱으로 들어가는 규칙입니다. 새 고점을 만들 만큼 오를 때만 따라갑니다.</p><p class="num">현재가 <b>${fmt(d.px)}</b></p>${lv}${h.replace(/<p class="num"><b>(쉬는 이유|참고).*?<\/p>/,'')}
+  <ul class="uk num">${ok(d.up72,`72시간 전 가격 ${fmt(a72)}보다 ${d.up72?'높음':'낮음'}`)}${ok(a>e,`어제 고점 ${fmt(a)}이 5일 전 고점 ${fmt(e)}보다 ${a>e?'높음':'높지 않음'}`)}</ul>
+  <p>두 조건이 모두 ✓일 때 진입가에 닿으면 롱입니다. 하나라도 ✕면 닿아도 들어가지 않습니다.${s.used&&!s.pos?' 오늘은 이미 한 번 들어갔으므로 다음 기회는 오전 9시부터입니다.':''}</p>
+  <p class="num"><b>끝내는 때</b> 손절가나 목표가에 닿을 때, 또는 최근 75시간 최저가 <b>${fmt(s.xl)}</b> 아래로 내려갈 때</p>
+  <p class="num"><b>크기</b> 손절폭 5%에 1회 손실 2%면 지갑의 ${n1(Unger.lev(r.sl))}배까지입니다.</p>
+  <p class="sm">진입가와 75시간 최저가는 매시간 다시 계산되어 바뀔 수 있습니다. 과거에 3번 중 2번은 손실이었고, 앞으로도 번다는 확인은 아직 없습니다.</p>${more(r)}`; }
 function draw(){ if(!on) return; const old=Date.now()-up>60000, e=$('un-t'), hm=kst(up,{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
   e.textContent=!up?(err?'시세를 받지 못했습니다. 다시 시도하는 중':'불러오는 중…'):old?`연결 끊김 · ${hm} 값`:`실시간 · ${hm}`; e.className='x num'+(err||up&&old?' t-dn':'');
-  if(!b) return; const d=calc(), A=sum(d.S,d.px), g=d.S.filter(s=>s.bt[7]), C=sum(g,d.px), wait=Date.now()<P0;
-  $('un-sum').innerHTML=wait?none(`${at(P0)}부터 기록을 시작합니다.`):`<div class="ust num"><div><span>32개 전부</span><b class="${col(A.v)}">${pct(A.v)}</b></div><div><span>관찰 후보 ${g.length}개만</span><b class="${col(C.v)}">${pct(C.v)}</b></div><div><span>끝난 거래</span><b>${A.n}건</b></div></div><div class="meta num">${at(P0)} 시작 · 이긴 거래 ${A.w}건 · 지갑 대비, 열린 포지션 포함</div>`;
-  const P=d.S.filter(s=>s.pos).sort((x,y)=>y.pos.t-x.pos.t); $('un-pn').textContent=P.length?`${P.length}개`:'';
-  $('un-pos').innerHTML=P.length?P.map(({r,pos:p})=>{ const v=gain(p,d.px)*100; return row(`${side(p.s)} ${r.nm}`,`<b class="${col(v)}">${pct(v)}</b>`,`${at(p.t)} 진입 ${fmt(p.e)} · 손절 ${fmt(p.st)}${p.tp?` · 목표 ${fmt(p.tp)}`:''}`); }).join(''):none('없음');
-  $('un-up').innerHTML=`72시간 <span class="${col(d.ch)}">${pct(d.ch,1)}</span> · ${d.up72?'롱 가능':'롱 금지'}`;
-  const N=[]; for(const s of d.S){ const p=s.pos, dl=(s.bl/d.px-1)*100, ds=(s.bs/d.px-1)*100; if(p&&!s.r.rev) continue; if(dl>0&&d.up72&&!(p&&p.s>0)) N.push([dl,1,s.r,s.bl]); if(ds<0&&!(p&&p.s<0)) N.push([ds,-1,s.r,s.bs]); }
-  N.sort((x,y)=>Math.abs(x[0])-Math.abs(y[0])); $('un-near').innerHTML=(N.length?N.slice(0,6).map(([v,s,r,l])=>row(`${side(s)} ${r.nm}`,`${fmt(l)} <span class="t-mut">(${pct(v)})</span>`,`이 가격에 닿으면 진입 · 손절폭 ${(r.sl*100).toFixed(1).replace('.0','')}% · 최대 ${fmt(Unger.lev(r.sl),1)}배${r.tp?'':' · 목표가 없음'}`)).join(''):none('지금 기다리는 돌파 가격이 없습니다.'))+'<div class="meta">봉 마감으로 판단하는 규칙은 신호가 나온 뒤에 위 포지션에 표시됩니다. 규칙들이 서로 반대로 갈 수 있으니 하나씩 골라 따라 사는 용도가 아닙니다.</div>';
+  if(!b) return; const d=calc(), A=sum(d.S,d.px), g=d.S.filter(s=>s.bt[7]), C=sum(g,d.px);
+  $('un-top').innerHTML=top(d.S.find(s=>s.r.id===TOP),d);
+  $('un-list').innerHTML=g.filter(s=>s.r.id!==TOP).map(s=>card(s,d)).join('');
+  $('un-rest').innerHTML=d.S.filter(s=>!s.bt[7]).map(s=>card(s,d)).join('');
+  $('un-sum').innerHTML=`<div class="ust num"><div><span>32개 전부</span><b class="${col(A.v)}">${pct(A.v)}</b></div><div><span>지켜볼 ${g.length}개만</span><b class="${col(C.v)}">${pct(C.v)}</b></div><div><span>끝난 거래</span><b>${A.n}건</b></div></div><div class="meta num">${at(P0)} 시작 · 이긴 거래 ${A.w}건 · 지갑 대비, 보유 중인 거래 포함</div>`;
   const T=d.S.flatMap(s=>s.trades.map(t=>({...t,r:s.r}))).sort((x,y)=>y.x-x.x).slice(0,20);
   $('un-done').innerHTML=T.length?T.map(t=>row(`${side(t.s)} ${t.r.nm}`,`<b class="${col(t.net)}">${pct(t.net*100)}</b>`,`${at(t.t)} ${fmt(t.e)} → ${at(t.x)} ${fmt(t.q)} · ${t.why}`)).join(''):none('아직 없습니다.');
-  if(!$('un-list').firstChild) rules(); }
-function rules(){ const U=Unger, one=r=>{ const [n,w,p,t,pn,pp,bp]=U.BT[r.id]; return `<details><summary><span>${r.nm} <span class="t-mut">${r.k}</span></span><span class="x num ${n<50?'':col(p)}">${n<50?`${n}건뿐 · `:''}${pct(p)}</span></summary><div class="ud num"><p>${r.how}.</p><p>손절 ${r.sl==='atr'?'5×ATR':fmt(r.sl*100,1).replace('.0','')+'%'}${r.own?'':' (원문에 % 손절이 없어 붙인 값)'}${r.tp?` · 목표 ${fmt(r.tp*100,1).replace('.0','')}%`:''}${r.max?` · 최대 ${r.max}일`:''}</p>${r.note?`<p class="t-mut">${r.note}.</p>`:''}<p>ETH ${n}건, 승률 ${w}%, 거래당 ${pct(p)} · 공개 뒤 ${r.pub?(pn?`${pn}건 ${pct(pp)}`:'거래 없음'):'시점 불명'} · BTC ${pct(bp)}</p><a href="${r.src}" target="_blank" rel="noopener">출처 (원래 시장: ${r.mk}${r.pub?`, ${r.pub}`:''}) ↗</a></div></details>`; };
-  const G=U.R.filter(r=>U.BT[r.id][7]), Z=U.R.filter(r=>!U.BT[r.id][7]);
-  $('un-list').innerHTML=`<div class="grp">관찰 후보 ${G.length}개</div><div class="meta">ETH와 BTC 모두, 공개 전후 모두 플러스였던 규칙. 결과를 보고 고른 것이라 앞으로의 모의 거래로 다시 확인해야 합니다.</div><div>${G.map(one).join('')}</div><div class="grp">나머지 ${Z.length}개</div><div>${Z.map(one).join('')}</div>`;
-  $('un-no').innerHTML=U.NO.map(x=>`<details><summary><span>${x[0]}</span></summary><div class="ud"><p>${x[1]}.</p><p class="t-mut">제외한 이유: ${x[2]}.</p><a href="${x[3]}" target="_blank" rel="noopener">출처 ↗</a></div></details>`).join(''); }
+  if(!$('un-no').firstChild) $('un-no').innerHTML=Unger.NO.map(x=>`<details><summary><span>${x[0]}</span></summary><div class="ud"><p>${x[1]}.</p><p class="t-mut">제외한 이유: ${x[2]}.</p><a href="${x[3]}" target="_blank" rel="noopener">출처 ↗</a></div></details>`).join(''); }
+$('un').addEventListener('toggle',e=>{ const k=e.target.dataset?.id; if(k&&e.target.isConnected) open[e.target.open?'add':'delete'](k); },true);
 function show(j){ on=j; $('un').hidden=!j; $('tb-u').setAttribute('aria-selected',j); if(!j) return;
   document.body.classList.add('jm'); $('jr').hidden=$('sigs').hidden=$('bo').hidden=true; for(const k of ['s','j','b']) $('tb-'+k).setAttribute('aria-selected',false); $('tb-u').scrollIntoView({inline:'nearest',block:'nearest'}); scrollTo(0,0); if(!b||Date.now()-up>30*60000) load(); else draw(); }
 $('tb-u').onclick=()=>{ history.replaceState(null,'','#unger'); show(true); };
