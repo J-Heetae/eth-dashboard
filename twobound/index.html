@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>투바운드</title>
+<meta name="claude:search" content="투바운드는 각자 폰으로 하는 2인용 농구 슛 게임이에요. 못 넣은 공이 림에 맞고 두 번 튕긴 자리에서 다음 사람이 던져요. 노을 진 아파트 단지 농구장이 배경인 3D 게임이고, 방 링크로 친구를 초대하거나 혼자 연습할 수 있어요.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#5a63c9">
+<meta property="og:title" content="투바운드 한 판 하자!"><meta property="og:description" content="못 넣은 공이 두 번 튕긴 자리, 거기가 네 자리야.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="court" aria-label="농구 코트. 꾹 눌렀다가 떼면 공을 던져요."></canvas>
+
+<main data-view="home" class="sheet">
+  <h1>투바운드</h1>
+  <p class="lead">못 넣은 공이 두 번 튕긴 자리, 거기서 다음 사람이 던져요.</p>
+  <p id="invite" hidden>친구가 초대했어요. 별명만 적고 들어오세요.</p>
+  <label class="field" for="name">별명<input id="name" maxlength="8" autocomplete="off" placeholder="8글자까지"></label>
+  <div class="setup">
+    <fieldset><legend>몇 점 먼저 내면 이길까요?</legend><div class="chips">
+      <label><input type="radio" name="target" value="5"><span>5점</span></label><label><input type="radio" name="target" value="11" checked><span>11점</span></label><label><input type="radio" name="target" value="15"><span>15점</span></label><label><input type="radio" name="target" value="21"><span>21점</span></label></div></fieldset>
+    <fieldset><legend>투바운드 자리에서 넣으면</legend><div class="chips">
+      <label><input type="radio" name="reb" value="1"><span>1점</span></label><label><input type="radio" name="reb" value="2" checked><span>2점</span></label><label><input type="radio" name="reb" value="3"><span>3점</span></label></div></fieldset>
+    <button id="make" class="main">방 만들기</button>
+  </div>
+  <form id="joinForm"><input id="joinCode" maxlength="6" autocomplete="off" autocapitalize="characters" aria-label="방 코드" placeholder="방 코드"><button class="second">들어가기</button></form>
+  <div class="row"><button id="soloBtn" class="text">혼자 연습하기</button><button id="other" class="text">내가 방 만들기</button></div>
+</main>
+
+<section data-view="lobby" class="sheet" hidden>
+  <h2>친구를 기다리는 중</h2>
+  <p>링크를 보내면 바로 들어올 수 있어요. 이 화면은 켜 두세요.</p>
+  <p id="code" class="code"></p><p id="rule"></p>
+  <button id="share" class="main">친구에게 링크 보내기</button>
+  <div class="row"><button id="copy" class="text">링크 복사</button><button class="text leave">그만두기</button></div>
+</section>
+
+<section data-view="wait" class="sheet" hidden>
+  <h2>잠시만요</h2><p id="waitCode" class="code"></p><p id="waitMsg" role="status"></p>
+  <div class="row"><button class="text leave">돌아가기</button></div>
+</section>
+
+<section data-view="game" id="hud" hidden>
+  <header id="board"><div id="p0" class="side"><span id="n0"></span><b id="s0">0</b></div><div id="goalTo"></div><div id="p1" class="side"><b id="s1">0</b><span id="n1"></span></div></header>
+  <nav><button id="exit">나가기</button><button id="mute"></button></nav>
+  <div id="gauge" hidden><i id="band"></i><i id="needle"></i></div>
+  <div id="info"><p><b id="where"></b><span id="pts"></span></p><p id="hint" role="status"></p></div>
+  <div id="over" class="sheet" hidden><h2 id="overTitle"></h2><p id="overScore" class="code"></p><button id="again" class="main">한 판 더</button><p>진 사람이 먼저 던져요.</p><div class="row"><button class="text leave">나가기</button></div></div>
+  <div id="sure" class="sheet" hidden><h2>게임에서 나갈까요?</h2><button id="stay" class="main">계속하기</button><div class="row"><button id="go" class="text">나가기</button></div></div>
+</section>
+<div id="pop" aria-live="polite"><b id="popMain"></b><span id="popSub"></span></div>
+<div id="link" role="status" hidden></div>
+<div id="tip" role="status"></div>
+<script src="vendor/mqtt.min.js"></script>
+<script type="module" src="main.js"></script>
+</body>
+</html>
